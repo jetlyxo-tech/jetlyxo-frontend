@@ -21,19 +21,42 @@ const inter = Inter({
 /* =========================
    SEO
 ========================= */
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.jetlyxo.com"),
+
   title: "JetlyXO – Plan Your Perfect Journey",
+
   description:
-    "Book flights, trains and hotels instantly with JetlyXO. Smart travel planning with secure booking flow.",
-  keywords:
-    "JetlyXO, travel booking, flights, trains, hotels, cheap flights, Razorpay travel booking",
+    "Book flights, buses, trains and hotels with JetlyXO. Your AI-powered travel partner.",
+
+  keywords: [
+    "JetlyXO",
+    "travel booking",
+    "flights",
+    "buses",
+    "trains",
+    "hotels",
+  ],
+
+  icons: {
+    icon: [
+      { url: "/favicon.png", type: "image/png" },
+    ],
+    shortcut: "/favicon.png",
+    apple: "/favicon.png",
+  },
+
   openGraph: {
     title: "JetlyXO – Plan Your Perfect Journey",
     description:
-      "Book flights, trains and hotels instantly with JetlyXO.",
+      "Book flights, buses, trains and hotels with JetlyXO.",
+    url: "https://www.jetlyxo.com",
+    siteName: "JetlyXO",
     type: "website",
   },
 };
+
 
 /* =========================
    ROOT LAYOUT
