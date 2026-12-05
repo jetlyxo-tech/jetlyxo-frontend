@@ -41,10 +41,10 @@ export const metadata: Metadata = {
 
   icons: {
     icon: [
-      { url: "/favicon.png", type: "image/png" },
+      { url: "/favicon.jpeg", type: "image/jpeg" },
     ],
-    shortcut: "/favicon.png",
-    apple: "/favicon.png",
+    shortcut: "/favicon.jpeg",
+    apple: "/favicon.jpeg",
   },
 
   openGraph: {
