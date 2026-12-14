@@ -26,11 +26,11 @@ const isgParam =
   params.get("isg");
 
 const isRoundTrip =
-  tripType === "ROUND_TRIP" ||
-  returnFlightId !== "" ||
-  isgParam === "true";
+  tripType.toUpperCase().replace("-", "_") === "ROUND_TRIP" ||
+  returnFlightId !== "";
 
 const isg = isRoundTrip;
+
 
 const flightId =
   params.get("flightId") || "";
