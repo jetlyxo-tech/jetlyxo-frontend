@@ -288,7 +288,7 @@ export async function searchFlights(
         departureDate: params.departureDate,
         returnDate: params.returnDate,
 
-        adults: params.travellers ?? 1,
+        adults: params.adults ?? params.travellers ?? 1,
         children: params.children ?? 0,
         infants: params.infants ?? 0,
 
@@ -315,12 +315,14 @@ export async function searchFlights(
     return flights.map((flight: any) => ({
       ...flight,
 
+     adults: Number(params.adults ?? params.travellers ?? 1),
+     children: Number(params.children ?? 0),
+     infants: Number(params.infants ?? 0),
+
       searchId:
         flight.searchId ||
         searchId,
 
-      // IMPORTANT:
-      // Preserve Bonton STID for Next API filtering/pagination.
       stid:
         flight.stid ||
         stid,
@@ -673,14 +675,16 @@ export interface FareQuoteResponse {
 }
 
 export async function fareQuote(
-  data: {
-    id: string | number;
-    searchId: string;
-    tId: string;
-    returnId?: string | number;
-    returnTId?: string;
-  }
-): Promise<any> {
+data: {
+  id: string | number;
+  searchId: string;
+  tId: string;
+  returnId?: string | number;
+  returnTId?: string;
+  adt: number;
+  chd: number;
+  inf: number;
+}): Promise<any> {
   try {
     console.log(
       "========== FARE QUOTE REQUEST =========="
