@@ -10,14 +10,6 @@ import { toast } from "sonner";
 function FlightPassengerPageContent() {
   const router = useRouter();
   const params = useSearchParams();
-  const adults =
-  Number.parseInt(params.get("adults") || "1", 10) || 1;
-
-const children =
-  Number.parseInt(params.get("children") || "0", 10) || 0;
-
-const infants =
-  Number.parseInt(params.get("infants") || "0", 10) || 0;
 
   const flightId = params.get("flightId") ?? "";
   const searchId = params.get("searchId") ?? "";
