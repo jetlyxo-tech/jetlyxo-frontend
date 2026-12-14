@@ -90,6 +90,9 @@ type NormalizedFlight = {
   badge?: string;
   searchId?: string;
   tId?: string;
+  adults?: number;
+  children?: number;
+  infants?: number;
 
   // ROUND TRIP
   tripType?: string;
@@ -882,7 +885,9 @@ if (isRoundTrip && hasReturnFlight) {
 
     tId:
       flight.tId,
-
+    adults: Number(rawFlight.adults ?? rawFlight.travellers ?? 1),
+    children: Number(rawFlight.children ?? 0),
+    infants: Number(rawFlight.infants ?? 0),
     /* ROUND TRIP */
    tripType:
      resolvedTripType,
@@ -910,6 +915,9 @@ function BookNowButton({
   tripType,
   returnFlightId,
   returnTId,
+  adults,
+  children,
+  infants,
 }: {
   priceNumber: number;
   airline: string;
@@ -920,6 +928,9 @@ function BookNowButton({
   tripType?: string;
   returnFlightId?: string | number;
   returnTId?: string;
+  adults?: number;
+  children?: number;
+  infants?: number;
 }) {
   const router = useRouter();
 
@@ -930,30 +941,31 @@ function BookNowButton({
     }
 
     const url =
-      `/flight-passenger?flightId=${encodeURIComponent(
-        String(flightId)
-    )}` +
-       `&searchId=${encodeURIComponent(searchId ?? "")}` +
-       `&tId=${encodeURIComponent(tId ?? "")}` +
-       `&price=${priceNumber}` +
-       `&tripType=${encodeURIComponent(tripType ?? "ONEWAY")}` +
-      `&returnFlightId=${encodeURIComponent(
-        String(returnFlightId ?? "")
-      )}` +
-      `&returnTId=${encodeURIComponent(
-        returnTId ?? ""
-      )}` +
-      `&airline=${encodeURIComponent(airline)}` +
-      `&duration=${encodeURIComponent(duration)}`;
+  `/flight-passenger?flightId=${encodeURIComponent(
+    String(flightId)
+  )}` +
+  `&searchId=${encodeURIComponent(searchId ?? "")}` +
+  `&tId=${encodeURIComponent(tId ?? "")}` +
+  `&price=${priceNumber}` +
+  `&tripType=${encodeURIComponent(tripType ?? "ONEWAY")}` +
+  `&returnFlightId=${encodeURIComponent(
+    String(returnFlightId ?? "")
+  )}` +
+  `&returnTId=${encodeURIComponent(returnTId ?? "")}` +
+  `&adults=${adults ?? 1}` +
+  `&children=${children ?? 0}` +
+  `&infants=${infants ?? 0}` +
+  `&airline=${encodeURIComponent(airline)}` +
+  `&duration=${encodeURIComponent(duration)}`;
 
-    if (!getToken()) {
-      router.push(
-        `/login?redirect=${encodeURIComponent(url)}`
-      );
-      return;
-    }
+if (!getToken()) {
+  router.push(
+    `/login?redirect=${encodeURIComponent(url)}`
+  );
+  return;
+}
 
-    router.push(url);
+router.push(url);
   };
 
   return (
@@ -2781,7 +2793,7 @@ setPriceLimit(originalMax);
                   </p>
                 </div>
 
-               <BookNowButton
+             <BookNowButton
   priceNumber={flight.priceNumber}
   airline={flight.airline}
   duration={flight.duration}
@@ -2791,6 +2803,9 @@ setPriceLimit(originalMax);
   tripType={flight.tripType}
   returnFlightId={flight.returnFlight?.id}
   returnTId={flight.returnFlight?.tId}
+  adults={flight.adults}
+  children={flight.children}
+  infants={flight.infants}
 />
               </div>
             </motion.div>
