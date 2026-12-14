@@ -220,8 +220,11 @@ const returnSeatRows =
      CONTINUE VALIDATION
   ========================================================= */
 
- const canContinue =
-  !!selectedOutboundSeat &&
+const canContinue =
+  (
+    !outboundHasSeats ||
+    !!selectedOutboundSeat
+  ) &&
   (
     !isg ||
     !returnHasSeats ||
@@ -261,20 +264,7 @@ const returnSeatRows =
     selectedReturnSeat,
   ]);
 
-  /* =========================================================
-     NO OUTBOUND SEATS
-  ========================================================= */
 
-  if (
-    !loading &&
-    !outboundHasSeats
-  ) {
-    return (
-      <div className="min-h-screen flex justify-center items-center text-xl text-gray-300">
-        No seats available for this flight.
-      </div>
-    );
-  }
 
   /* =========================================================
      SEAT MAP RENDERER
@@ -582,11 +572,18 @@ const returnSeatRows =
 
               {/* OUTBOUND MAP */}
 
-              {renderSeatMap(
-                outboundSeatRows,
-                selectedOutboundSeat,
-                setSelectedOutboundSeat
-              )}
+{returnHasSeats ? (
+  renderSeatMap(
+    returnSeatRows,
+    selectedReturnSeat,
+    setSelectedReturnSeat
+  )
+) : (
+  <div className="text-center text-gray-400 py-10">
+    No seats available for the return flight.
+    You can continue without selecting a seat.
+  </div>
+)}
 
               {/* OUTBOUND SELECTED */}
 
@@ -657,11 +654,17 @@ const returnSeatRows =
 
                     {/* RETURN MAP */}
 
-                    {renderSeatMap(
-                      returnSeatRows,
-                      selectedReturnSeat,
-                      setSelectedReturnSeat
-                    )}
+{outboundHasSeats ? (
+  renderSeatMap(
+    outboundSeatRows,
+    selectedOutboundSeat,
+    setSelectedOutboundSeat
+  )
+) : (
+  <div className="text-center text-gray-400 py-10">
+    No seats available for this flight. You can continue without selecting a seat.
+  </div>
+)}
 
                     {/* RETURN SELECTED */}
 
@@ -922,16 +925,14 @@ const returnSeatRows =
                      OUTBOUND SEAT
                   ========================= */
 
-                  seatCode:
-                    selectedOutboundSeat.code,
+                 seatCode:
+  selectedOutboundSeat?.code || "",
 
-                  seatNumber:
-                    selectedOutboundSeat.sno,
+seatNumber:
+  selectedOutboundSeat?.sno || "",
 
-                  seatPrice:
-                    String(
-                      selectedOutboundSeat.prc
-                    ),
+seatPrice:
+  String(selectedOutboundSeat?.prc ?? 0),
 
                   /* =========================
                      RETURN SEAT
