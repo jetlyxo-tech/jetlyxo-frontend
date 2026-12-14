@@ -22,6 +22,9 @@ const tripType =
 const returnFlightId =
   params.get("returnFlightId") || "";
 
+const returnTId =
+  params.get("returnTId") || "";
+
 const isgParam =
   params.get("isg");
 
@@ -570,20 +573,25 @@ const canContinue =
 
               </div>
 
-              {/* OUTBOUND MAP */}
+             {/* OUTBOUND MAP */}
 
-{returnHasSeats ? (
+
+
+{outboundHasSeats ? (
   renderSeatMap(
-    returnSeatRows,
-    selectedReturnSeat,
-    setSelectedReturnSeat
+    outboundSeatRows,
+    selectedOutboundSeat,
+    setSelectedOutboundSeat
   )
 ) : (
   <div className="text-center text-gray-400 py-10">
-    No seats available for the return flight.
+    No seats available for the outbound flight.
     You can continue without selecting a seat.
   </div>
 )}
+              
+
+
 
               {/* OUTBOUND SELECTED */}
 
@@ -619,88 +627,69 @@ const canContinue =
                 RETURN — ONLY ROUND TRIP
             ================================================= */}
 
-            {isg && (
+            
+{isg && (
+  <section className="bg-slate-800 rounded-xl p-6 mb-10">
 
-              <section className="bg-slate-800 rounded-xl p-6 mb-10">
+    <h2 className="text-2xl font-bold mb-2">
+      Return Flight
+    </h2>
 
-                <h2 className="text-2xl font-bold mb-2">
-                  Return Flight
-                </h2>
+    <p className="text-gray-400 mb-6">
+      Select your seat for the return journey.
+    </p>
 
-                <p className="text-gray-400 mb-6">
-                  Select your seat for the
-                  return journey.
-                </p>
+    {/* COCKPIT */}
 
-                {!returnHasSeats ? (
+    <div className="flex justify-center mb-6">
+      <div className="bg-slate-700 px-8 py-2 rounded-full font-semibold">
+        Cockpit
+      </div>
+    </div>
 
-                  <div className="text-center text-gray-400 py-10">
-                    No seats available for the return flight.
-                  </div>
+    {/* RETURN MAP */}
 
-                ) : (
+    {!returnHasSeats ? (
+      <div className="text-center text-gray-400 py-10">
+        No seats available for the return flight.
+      </div>
+    ) : (
+      renderSeatMap(
+        returnSeatRows,
+        selectedReturnSeat,
+        setSelectedReturnSeat
+      )
+    )}
 
-                  <>
+    {/* RETURN SELECTED */}
 
-                    {/* COCKPIT */}
+    {selectedReturnSeat && (
+      <div className="mt-8 bg-slate-900 rounded-xl p-5">
 
-                    <div className="flex justify-center mb-6">
+        <h3 className="text-lg font-bold mb-3">
+          Return Seat
+        </h3>
 
-                      <div className="bg-slate-700 px-8 py-2 rounded-full font-semibold">
-                        Cockpit
-                      </div>
+        <p>
+          Seat Number:
+          <span className="font-bold ml-2">
+            {selectedReturnSeat.sno}
+          </span>
+        </p>
 
-                    </div>
+        <p>
+          Seat Fare:
+          <span className="font-bold ml-2">
+            ₹{selectedReturnSeat.prc}
+          </span>
+        </p>
 
-                    {/* RETURN MAP */}
+      </div>
+    )}
 
-{outboundHasSeats ? (
-  renderSeatMap(
-    outboundSeatRows,
-    selectedOutboundSeat,
-    setSelectedOutboundSeat
-  )
-) : (
-  <div className="text-center text-gray-400 py-10">
-    No seats available for this flight. You can continue without selecting a seat.
-  </div>
+  </section>
 )}
 
-                    {/* RETURN SELECTED */}
-
-                    {selectedReturnSeat && (
-
-                      <div className="mt-8 bg-slate-900 rounded-xl p-5">
-
-                        <h3 className="text-lg font-bold mb-3">
-                          Return Seat
-                        </h3>
-
-                        <p>
-                          Seat Number:
-                          <span className="font-bold ml-2">
-                            {selectedReturnSeat.sno}
-                          </span>
-                        </p>
-
-                        <p>
-                          Seat Fare:
-                          <span className="font-bold ml-2">
-                            ₹{selectedReturnSeat.prc}
-                          </span>
-                        </p>
-
-                      </div>
-
-                    )}
-
-                  </>
-
-                )}
-
-              </section>
-
-            )}
 
             {/* =================================================
                 TOTAL
@@ -867,13 +856,17 @@ const canContinue =
                      ? "ROUND_TRIP"
                      : "ONEWAY",
 
-                  flightId,
+                flightId,
 
-                  searchId,
+                 searchId,
 
-                  tId,
+                 tId,
 
-                  price,
+                 returnFlightId,
+
+                 returnTId,
+
+                 price,
 
                   airline,
 
