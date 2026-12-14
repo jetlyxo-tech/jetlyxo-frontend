@@ -21,6 +21,9 @@ function FlightPassengerPageContent() {
   rawTripType.toUpperCase().replace("-", "_");
   const returnFlightId = params.get("returnFlightId") ?? "";
   const returnTId = params.get("returnTId") ?? "";
+  const adults = Number(params.get("adults") ?? "1");
+  const children = Number(params.get("children") ?? "0");
+  const infants = Number(params.get("infants") ?? "0");
 
   const airline = params.get("airline") || "Flight";
   const duration = params.get("duration") || "";
@@ -230,12 +233,16 @@ const quote = await fareQuote({
   returnId:
     tripType === "ROUND_TRIP"
       ? returnFlightId
-      : undefined,
+      : "",
 
   returnTId:
     tripType === "ROUND_TRIP"
       ? returnTId
-      : undefined,
+      : "",
+
+  adt: adults,
+  chd: children,
+  inf: infants,
 });
       console.log("========== FRONTEND FARE QUOTE ==========");
 console.log(JSON.stringify(quote, null, 2));
