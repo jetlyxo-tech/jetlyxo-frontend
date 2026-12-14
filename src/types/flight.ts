@@ -62,6 +62,7 @@ export interface FlightSearchParams {
 
   departureDate: string;
   returnDate?: string;
+  adults?: number;  
 
   travellers?: number;
   children?: number;
