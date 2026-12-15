@@ -1,3 +1,4 @@
+
 "use client";
 
 import { motion } from "framer-motion";
@@ -9,13 +10,6 @@ const SERVICES = [
   { name: "Buses", icon: "🚌", api: "buses" as const },
   { name: "Visa", icon: "📋", api: null },
   { name: "Holidays", icon: "🌴", api: null },
-  {
-    name: "JetlyCargo",
-    icon: "📦",
-    api: null,
-    highlight: true,
-    badge: "NEW",
-  },
 ];
 
 export type ServiceType = "flights" | "buses" | "trains";
@@ -46,7 +40,7 @@ export default function Services({
             grid-cols-2
             sm:grid-cols-3
             md:grid-cols-4
-            xl:grid-cols-7
+            xl:grid-cols-6
             gap-4
           "
         >
@@ -64,7 +58,7 @@ export default function Services({
                 onClick={() => service.api && handleClick(service.api)}
                 whileHover={{ y: -5, scale: 1.03 }}
                 whileTap={{ scale: 0.98 }}
-                className={`
+                className="
                   relative
                   w-full
                   h-32
@@ -76,28 +70,13 @@ export default function Services({
                   justify-center
                   text-center
                   transition-all
-                  ${
-                    service.highlight
-                      ? "shadow-glow-orange border-jetly-highlight/30"
-                      : "hover:shadow-glow hover:border-jetly-accent/30"
-                  }
-                `}
+                  hover:shadow-glow
+                  hover:border-jetly-accent/30
+                "
               >
-                {service.badge && (
-                  <span className="absolute top-2 right-2 rounded-full bg-jetly-highlight px-2 py-0.5 text-[10px] font-bold text-white">
-                    {service.badge}
-                  </span>
-                )}
-
                 <span className="text-3xl mb-2">{service.icon}</span>
 
-                <span
-                  className={`font-semibold ${
-                    service.highlight
-                      ? "text-jetly-highlight"
-                      : "text-white"
-                  }`}
-                >
+                <span className="font-semibold text-white">
                   {service.name}
                 </span>
               </motion.button>
