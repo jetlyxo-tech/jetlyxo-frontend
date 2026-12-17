@@ -1,243 +1,335 @@
 "use client";
 
-import { useRef, useState, useCallback, useEffect } from "react";
+import { COUNTRIES, DIAL_CODES } from "../../lib/countries";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
-import Hero from "@/components/Hero";
-import Services from "@/components/Services";
-import SearchWidget from "@/components/SearchWidget";
-import BusSearchWidget from "@/components/BusSearchWidget";
-import FlightResults from "@/components/FlightResults";
-import BusResults from "@/components/BusResults";
-import TrainResults from "@/components/TrainResults";
-import TrendingDestinations from "@/components/TrendingDestinations";
-import Deals from "@/components/Deals";
-import Features from "@/components/Features";
-import Trust from "@/components/Trust";
-import FlightAnimation from "@/components/FlightAnimation";
-import type { Bus } from "@/types/bus";
-import type { Train } from "@/types/train";
+import { fareQuote } from "@/lib/api";
 import { getToken } from "@/lib/auth";
-import { useRouter } from "next/navigation";
-import { searchTrains } from "@/lib/api";
+import { toast } from "sonner";
 
-export default function Home() {
-  const router = useRouter();
+interface SearchableOption {
+  value: string;
+  label: string;
+  searchText: string;
+}
 
-  const resultsRef = useRef<HTMLDivElement>(null);
-  const [flightResults, setFlightResults] = useState<any[] | null>(null);
+function SearchableDropdown({
+  options,
+  value,
+  onChange,
+  placeholder = "Search...",
+  buttonClassName = "",
+  dropdownWidthClass = "w-full",
+  renderSelected,
+}: {
+  options: SearchableOption[];
+  value: string;
+  onChange: (val: string) => void;
+  placeholder?: string;
+  buttonClassName?: string;
+  dropdownWidthClass?: string;
+  renderSelected?: (selected?: SearchableOption) => React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const selectedOption = useMemo(
+    () => options.find((opt) => opt.value === value),
+    [options, value]
+  );
+
+  const filteredOptions = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return options;
+    return options.filter((opt) => opt.searchText.includes(q));
+  }, [options, query]);
 
   useEffect(() => {
-    console.log("flightResults changed:", flightResults);
-  }, [flightResults]);
-
-  const [busResults, setBusResults] = useState<Bus[] | null>(null);
-  const [trainResults, setTrainResults] = useState<Train[] | null>(null);
-
-  const [showLoginModal, setShowLoginModal] = useState(false);
-
-  const [loadingService, setLoadingService] = useState<
-    "flights" | "buses" | "trains" | null
-  >(null);
-
-  const [selectedService, setSelectedService] = useState<
-    "flights" | "buses" | "trains"
-  >("flights");
-
-  const [requestLock, setRequestLock] = useState(false);
-
-  const scrollToResults = useCallback(() => {
-    resultsRef.current?.scrollIntoView({ behavior: "smooth" });
+    function handleClickOutside(e: MouseEvent) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const dedupe = <T extends { id?: string | number }>(data: T[]): T[] => {
-    return Array.from(new Map(data.map((i) => [i.id, i])).values());
-  };
-
-  const handleBusesClick = useCallback(() => {
-    setSelectedService("buses");
-    setFlightResults(null);
-    setBusResults(null);
-    setTrainResults(null);
-    setLoadingService(null);
-
-    setTimeout(() => {
-      document.getElementById("search")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }, 100);
-  }, []);
-
-  const handleTrainsClick = useCallback(async () => {
-    const token = getToken();
-    if (!token) {
-      localStorage.setItem("redirectAfterLogin", "/");
-      router.push("/login");
-      return;
+  useEffect(() => {
+    if (open) {
+      setQuery("");
+      setTimeout(() => inputRef.current?.focus(), 10);
     }
-
-    if (requestLock) return;
-    setRequestLock(true);
-
-    setFlightResults(null);
-    setBusResults(null);
-    setLoadingService("trains");
-
-    try {
-      const results = await searchTrains({
-        from: "BLR",
-        to: "MAA",
-      });
-
-      const formatted: Train[] = results.map((train: any) => ({
-        id: Number(train.id),
-        trainNumber: train.trainNumber,
-        trainName: train.trainName,
-        fromCity: train.fromCity,
-        toCity: train.toCity,
-        departure: train.departure,
-        arrival: train.arrival,
-        duration: train.duration ?? "",
-        seatsAvailable: train.seatsAvailable ?? train.seats ?? 0,
-        price: train.price,
-        seats: train.seats,
-      }));
-      setTrainResults(dedupe(formatted));
-    } catch {
-      setTrainResults([]);
-    } finally {
-      scrollToResults();
-      setLoadingService(null);
-      setRequestLock(false);
-    }
-  }, [scrollToResults, requestLock, router]);
+  }, [open]);
 
   return (
-    <main className="min-h-screen bg-navy-950 overflow-x-hidden">
-      <Hero>
-        <Services
-          activeService={selectedService}
-          onFlightsClick={() => {
-            setSelectedService("flights");
-            setFlightResults(null);
-            setBusResults(null);
-            setTrainResults(null);
-            setLoadingService(null);
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className={`h-11 px-3 rounded-lg bg-slate-800 border border-slate-700 focus:border-blue-500 focus:outline-none flex items-center justify-between text-left text-white ${buttonClassName}`}
+      >
+        <span className="truncate">
+          {renderSelected
+            ? renderSelected(selectedOption)
+            : selectedOption?.label || placeholder}
+        </span>
+        <span className="ml-2 text-slate-400 text-xs">▼</span>
+      </button>
 
-            setTimeout(() => {
-              document.getElementById("search")?.scrollIntoView({
-                behavior: "smooth",
-                block: "start",
-              });
-            }, 100);
-          }}
-          onBusesClick={() => {
-            handleBusesClick();
-          }}
-          onTrainsClick={() => {
-            setSelectedService("trains");
-            handleTrainsClick();
-
-            setTimeout(() => {
-              document.getElementById("search")?.scrollIntoView({
-                behavior: "smooth",
-                block: "start",
-              });
-            }, 100);
-          }}
-        />
-      </Hero>
-
-      <div id="search" className="w-full">
-        {selectedService === "buses" ? (
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
-            <BusSearchWidget
-              onResults={(results) => {
-                setBusResults(results);
-                setFlightResults(null);
-                setTrainResults(null);
+      {open && (
+        <div
+          className={`absolute z-50 mt-1 ${dropdownWidthClass} rounded-xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden`}
+        >
+          <div className="p-2 border-b border-slate-800">
+            <input
+              ref={inputRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && filteredOptions.length > 0) {
+                  e.preventDefault();
+                  onChange(filteredOptions[0].value);
+                  setOpen(false);
+                } else if (e.key === "Escape") {
+                  setOpen(false);
+                }
               }}
-              onScrollToResults={scrollToResults}
+              placeholder={placeholder}
+              className="w-full h-9 px-3 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-400 focus:border-blue-500 focus:outline-none"
             />
           </div>
-        ) : (
-          <SearchWidget
-            service={selectedService}
-            onFlightResultsAction={(results) => {
-              if (selectedService === "flights") {
-                setFlightResults(results);
-                setBusResults(null);
-                setTrainResults(null);
-              }
 
-              if (selectedService === "trains") {
-                setTrainResults(results as Train[]);
-                setFlightResults(null);
-                setBusResults(null);
-              }
-            }}
-            onScrollToResultsAction={scrollToResults}
-          />
-        )}
-      </div>
-
-      <section
-        ref={resultsRef}
-        className="py-6 sm:py-8 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto"
-      >
-        {loadingService && (
-          <p className="text-center text-jetly-accent py-4">
-            Loading {loadingService}...
-          </p>
-        )}
-
-        {!loadingService && flightResults !== null && (
-          <FlightResults flights={flightResults} />
-        )}
-
-        {!loadingService && busResults !== null && (
-          <BusResults buses={busResults} />
-        )}
-
-        {!loadingService && trainResults !== null && (
-          <TrainResults trains={trainResults} />
-        )}
-      </section>
-
-      <TrendingDestinations />
-      <Deals />
-      <Features />
-      <Trust />
-
-      {showLoginModal && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-          <div className="relative bg-white text-black rounded-xl p-6 w-full max-w-sm mx-4">
-            <button
-              onClick={() => setShowLoginModal(false)}
-              className="absolute top-2 right-3 text-xl"
-            >
-              ✕
-            </button>
-
-            <h2 className="text-lg font-semibold mb-4">Login / Signup</h2>
-
-            <input
-              placeholder="+91 Enter Mobile Number"
-              className="w-full border p-2 rounded mb-3"
-            />
-
-            <button className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg">
-              Continue
-            </button>
-
-            <p className="text-xs text-gray-500 mt-3">
-              By continuing, you agree to Jetly Terms
-            </p>
+          <div className="max-h-60 overflow-y-auto divide-y divide-slate-800/50">
+            {filteredOptions.length === 0 ? (
+              <div className="px-3 py-3 text-sm text-slate-400">
+                No match found
+              </div>
+            ) : (
+              filteredOptions.map((opt) => (
+                <button
+                  key={`${opt.value}-${opt.label}`}
+                  type="button"
+                  onClick={() => {
+                    onChange(opt.value);
+                    setOpen(false);
+                  }}
+                  className={`w-full px-3 py-2.5 text-left text-sm hover:bg-slate-800 transition flex items-center justify-between ${
+                    opt.value === value
+                      ? "bg-blue-600/20 text-blue-300 font-medium"
+                      : "text-slate-200"
+                  }`}
+                >
+                  <span className="truncate">{opt.label}</span>
+                  {opt.value === value && (
+                    <span className="text-blue-400 text-xs ml-2">✓</span>
+                  )}
+                </button>
+              ))
+            )}
           </div>
         </div>
       )}
-
-      <FlightAnimation />
-    </main>
+    </div>
   );
 }
+
+function FlightPassengerPageContent() {
+  const router = useRouter();
+  const params = useSearchParams();
+
+  const flightId = params.get("flightId") ?? "";
+  const searchId = params.get("searchId") ?? "";
+  const tId = params.get("tId") ?? "";
+  const rawTripType = params.get("tripType") ?? "ONE_WAY";
+
+  const tripType = rawTripType.toUpperCase().replace("-", "_");
+  const returnFlightId = params.get("returnFlightId") ?? "";
+  const returnTId = params.get("returnTId") ?? "";
+  const adults = Number(params.get("adults") ?? "1");
+  const children = Number(params.get("children") ?? "0");
+  const infants = Number(params.get("infants") ?? "0");
+
+  const airline = params.get("airline") || "Flight";
+  const duration = params.get("duration") || "";
+  const price = params.get("price") || "0";
+
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [age, setAge] = useState("");
+  const [phone, setPhone] = useState("");
+  const [phoneCountryCode, setPhoneCountryCode] = useState("+91");
+  const [email, setEmail] = useState("");
+  const [title, setTitle] = useState("Ms");
+  const [dob, setDob] = useState("");
+
+  const [residence, setResidence] = useState("IN");
+  const [pan, setPan] = useState("");
+  const [passportNumber, setPassportNumber] = useState("");
+  const [passportExpiry, setPassportExpiry] = useState("");
+  const [passportCountry, setPassportCountry] = useState("");
+
+  const [loading, setLoading] = useState(false);
+
+  const countryOptions = useMemo<SearchableOption[]>(
+    () =>
+      COUNTRIES.map((c) => ({
+        value: c.code,
+        label: c.name,
+        searchText: `${c.name} ${c.code}`.toLowerCase(),
+      })),
+    []
+  );
+
+  const passportCountryOptions = useMemo<SearchableOption[]>(
+    () =>
+      COUNTRIES.map((c) => ({
+        value: c.name,
+        label: c.name,
+        searchText: `${c.name} ${c.code}`.toLowerCase(),
+      })),
+    []
+  );
+
+  const dialCodeOptions = useMemo<SearchableOption[]>(
+    () =>
+      DIAL_CODES.map((d) => ({
+        value: d.dial,
+        label: `${d.dial} (${d.label})`,
+        searchText: `${d.dial} ${d.dial.replace("+", "")} ${d.label}`.toLowerCase(),
+      })),
+    []
+  );
+
+  const calculateAge = (dateOfBirth: string) => {
+    if (!dateOfBirth) return "";
+
+    const today = new Date();
+    const birthDate = new Date(dateOfBirth);
+
+    let years = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+
+    if (
+      monthDiff < 0 ||
+      (monthDiff === 0 && today.getDate() < birthDate.getDate())
+    ) {
+      years--;
+    }
+
+    return Math.max(0, years).toString();
+  };
+
+  const todayString = new Date().toISOString().split("T")[0];
+
+  async function handleContinue() {
+    try {
+      setLoading(true);
+
+      const token = getToken();
+
+      if (!token) {
+        toast.warning("Please login first.");
+        router.push("/login");
+        return;
+      }
+
+      if (!firstName.trim()) {
+        toast.warning("Please enter your first name.");
+        return;
+      }
+
+      if (!lastName.trim()) {
+        toast.warning("Please enter your last name.");
+        return;
+      }
+
+      if (!dob) {
+        toast.warning("Please select your date of birth.");
+        return;
+      }
+
+      if (!age) {
+        toast.warning("Age could not be calculated.");
+        return;
+      }
+
+      if (!residence) {
+        toast.warning("Please select your country of residence.");
+        return;
+      }
+
+      const normalizedPan = pan.trim().toUpperCase();
+
+      if (residence === "IN") {
+        if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(normalizedPan)) {
+          toast.warning("Please enter a valid 10-character PAN number.");
+          return;
+        }
+      }
+
+      const normalizedPassport = passportNumber.trim().toUpperCase();
+      const normalizedPassportCountry = passportCountry.trim().toUpperCase();
+
+      if (residence !== "IN") {
+        if (!normalizedPassport) {
+          toast.warning("Please enter your passport number.");
+          return;
+        }
+
+        if (!passportExpiry) {
+          toast.warning("Please select your passport expiry date.");
+          return;
+        }
+
+        if (!normalizedPassportCountry) {
+          toast.warning("Please select your passport country.");
+          return;
+        }
+
+        if (passportExpiry < todayString) {
+          toast.warning("Passport must be valid on the travel date.");
+          return;
+        }
+      }
+
+      const normalizedPhone = phone.trim();
+
+      if (!/^\d{7,15}$/.test(normalizedPhone)) {
+        toast.warning("Please enter a valid phone number.");
+        return;
+      }
+
+      const normalizedEmail = email.trim().toLowerCase();
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+        toast.warning("Please enter a valid email address.");
+        return;
+      }
+
+      const quote = await fareQuote({
+        id: flightId,
+        searchId,
+        tId,
+        returnId: tripType === "ROUND_TRIP" ? returnFlightId : "",
+        returnTId: tripType === "ROUND_TRIP" ? returnTId : "",
+        adt: adults,
+        chd: children,
+        inf: infants,
+      });
+
+      const did =
+        quote?.dId ??
+        quote?.data?.dId ??
+        quote?.data?.data?.dId ??
+        quote?.data?.data?.data?.dId ??
+        "";
+
+      const isg =
+        quote?.data?.isg ??
