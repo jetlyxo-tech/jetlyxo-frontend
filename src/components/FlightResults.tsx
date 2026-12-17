@@ -320,6 +320,21 @@ function getSegmentAirlineName(
 }
 
 
+// Every airline a flight card can show: main carrier, each leg and the return
+const getFlightAirlines = (flight: any): string[] =>
+  Array.from(
+    new Set(
+      [
+        flight.airline,
+        ...(flight.segments ?? []).map((s: any) => s.airline),
+        flight.returnFlight?.airline,
+        ...(flight.returnFlight?.segments ?? []).map((s: any) => s.airline),
+      ]
+        .map((name) => String(name ?? "").trim())
+        .filter(Boolean)
+    )
+  );
+
 const hasValidReturnFlight = (
   returnFlight: any
 ): boolean => {
@@ -1126,15 +1141,16 @@ const buildNextFilters = ({
         normalizeFlight(flight, index)
       )
       .forEach((flight) => {
-        if (
-          nextSelectedAirlines.includes(flight.airline) &&
-          flight.airlineCode
-        ) {
-          airlineMap.set(flight.airlineCode, {
-            airline_code: flight.airlineCode,
-            airline_name: flight.airline,
-          });
-        }
+        [flight, ...(flight.segments ?? [])].forEach((leg: any) => {
+          const name = String(leg.airline ?? "").trim();
+
+          if (nextSelectedAirlines.includes(name) && leg.airlineCode) {
+            airlineMap.set(leg.airlineCode, {
+              airline_code: leg.airlineCode,
+              airline_name: name,
+            });
+          }
+        });
       });
 
     if (airlineMap.size > 0) {
@@ -1375,15 +1391,16 @@ const normalizedFlights = useMemo(() => {
   const airlines = useMemo(() => {
   return Array.from(
     new Set(
-      [...originalFlights, ...flightList]
-        .map((flight, index) =>
+      [
+        ...normalizedFlights,
+        // Keep other airlines listed after a filtered result replaces the list
+        ...originalFlights.map((flight, index) =>
           normalizeFlight(flight, index)
-        )
-        .map((flight) => flight.airline)
-        .filter(Boolean)
+        ),
+      ].flatMap(getFlightAirlines)
     )
   ).sort((a, b) => a.localeCompare(b));
-}, [originalFlights, flightList]);
+}, [originalFlights, normalizedFlights]);
 
 
 const applyProviderFilters = useCallback(
@@ -1665,23 +1682,11 @@ console.log(
 
 const airlineFilteredFlights =
   nextSelectedAirlines.length > 0
-    ? enrichedFlights.filter((flight: any) => {
-        const flightAirline =
-          String(flight?.airline ?? "").trim().toLowerCase();
-
-        const flightAirlineCode =
-          String(flight?.airlineCode ?? "").trim().toLowerCase();
-
-        return nextSelectedAirlines.some((selected: string) => {
-          const selectedValue =
-            String(selected ?? "").trim().toLowerCase();
-
-          return (
-            flightAirline === selectedValue ||
-            flightAirlineCode === selectedValue
-          );
-        });
-      })
+    ? enrichedFlights.filter((flight: any, index: number) =>
+        getFlightAirlines(normalizeFlight(flight, index)).some((name) =>
+          nextSelectedAirlines.includes(name)
+        )
+      )
     : enrichedFlights;
 
 console.log("========== AIRLINE FILTER DEBUG ==========");
@@ -1903,7 +1908,9 @@ const sortedFlights = useMemo(() => {
 
     return (
       selectedAirlines.length === 0 ||
-      selectedAirlines.includes(flight.airline)
+      getFlightAirlines(flight).some((name) =>
+        selectedAirlines.includes(name)
+      )
     );
   });
 
@@ -1967,7 +1974,7 @@ console.table(
           LEFT SIDEBAR
       =========================================== */}
 
-      <aside className="glass-card p-5 rounded-2xl h-fit lg:sticky lg:top-24">
+      <aside className="glass-card p-5 rounded-2xl h-fit lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
 
         {/* Header */}
 

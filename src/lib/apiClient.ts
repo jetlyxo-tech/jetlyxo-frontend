@@ -3,7 +3,11 @@ import axios, {
   InternalAxiosRequestConfig,
 } from "axios";
 
-import { getToken, logout } from "./auth";
+import { getToken } from "./auth";
+import {
+  handleSessionExpired,
+  SESSION_EXPIRED_MESSAGE,
+} from "./session";
 import { API_URL } from "@/config/env";
 
 const apiClient = axios.create({
@@ -39,18 +43,10 @@ apiClient.interceptors.response.use(
 
         case 401:
           console.warn("Unauthorized. Please login again.");
-          if (typeof window !== "undefined") {
-            logout();
-            const currentUrl =
-              window.location.pathname + window.location.search;
-            sessionStorage.setItem("redirectAfterLogin", currentUrl);
-            sessionStorage.setItem(
-              "sessionExpired",
-              "Your session has expired. Please sign in again to complete your booking."
-            );
-            if (window.location.pathname !== "/login") {
-              window.location.href = `/login?redirect=${encodeURIComponent(currentUrl)}`;
-            }
+          // Signed-in users, and any booking or payment call, must log in again
+          if (getToken() || /^\/(bookings|payment)/.test(error.config?.url ?? "")) {
+            error.response.data = { message: SESSION_EXPIRED_MESSAGE };
+            handleSessionExpired();
           }
           break;
 

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getToken, setToken, setUser } from "@/lib/auth";
+import { getReturnUrl } from "@/lib/session";
 import { toast } from "sonner";
 import { Suspense } from "react";
 function LoginPageContent() {
@@ -12,7 +13,13 @@ function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const redirectPath = searchParams.get("redirect") || "/";
+  const requested =
+    (searchParams.get("resume") && getReturnUrl()) ||
+    searchParams.get("redirect") ||
+    "/";
+  // Only allow paths inside this site
+  const redirectPath =
+    requested.startsWith("/") && !requested.startsWith("//") ? requested : "/";
 
   const [identifier, setIdentifier] = useState("");
   const [step, setStep] = useState<"identifier" | "otp">("identifier");

@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import { getToken } from "@/lib/auth";
+import { SESSION_EXPIRED_MESSAGE } from "@/lib/session";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -68,6 +70,32 @@ function PaymentPageContent() {
   
     loadBooking();
   }, [bookingId]);
+
+  /* Finish verifying a payment that was interrupted by an expired session */
+  useEffect(() => {
+    if (!bookingId || !getToken()) return;
+
+    const key = `pendingPayment:${bookingId}`;
+    const saved = sessionStorage.getItem(key);
+    if (!saved) return;
+
+    sessionStorage.removeItem(key);
+    setProcessing(true);
+
+    verifyPayment(JSON.parse(saved))
+      .then(() => {
+        toast.success("Payment successful.");
+        router.push(`/ticket?bookingId=${bookingId}`);
+      })
+      .catch((error: any) => {
+        // Keep the details so the payment is never lost or charged twice
+        sessionStorage.setItem(key, saved);
+        toast.error(
+          error.message ??
+            "We could not confirm your payment. Do not pay again; contact support."
+        );
+      });
+  }, [bookingId, router]);
 
   /* =========================
      JOURNEY LABEL
@@ -147,11 +175,13 @@ function PaymentPageContent() {
         },
 
         handler: async (response: any) => {
+          const key = `pendingPayment:${bookingId}`;
+          const details = { ...response, bookingId: Number(bookingId) };
+          sessionStorage.setItem(key, JSON.stringify(details));
+
           try {
-            await verifyPayment({
-              ...response,
-              bookingId: Number(bookingId),
-            });
+            await verifyPayment(details);
+            sessionStorage.removeItem(key);
 
             toast.success("Payment successful.");
 
@@ -161,6 +191,11 @@ setTimeout(() => {
           } catch (error: any) {
 
             console.error(error);
+
+            // Money has been taken: don't mark it failed, verify after sign-in
+            if (error.message === SESSION_EXPIRED_MESSAGE) return;
+
+            sessionStorage.removeItem(key);
         
             await markPaymentFailed(
                 Number(bookingId)
