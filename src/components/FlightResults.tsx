@@ -1091,12 +1091,19 @@ useEffect(() => {
 }, [originalFlights]);
 
 
+const activeDepartureTimes = [
+  filters.earlyMorning ? "Before 6AM" : null,
+  filters.morning ? "6AM - 12PM" : null,
+  filters.afternoon ? "12PM - 6PM" : null,
+  filters.evening ? "After 6PM" : null,
+].filter(Boolean) as string[];
+
 const buildNextFilters = ({
   nextSelectedAirlines = selectedAirlines,
   nextNonStop = filters.nonStop,
   nextOneStop = filters.oneStop,
   nextPriceLimit = priceLimit,
-  nextDepartureTimes = [],
+  nextDepartureTimes = activeDepartureTimes,
   applyPrice = false,
 }: {
   nextSelectedAirlines?: string[];
@@ -1319,6 +1326,10 @@ const response = await nextFlights({
   filters.nonStop,
   filters.oneStop,
   priceLimit,
+  filters.earlyMorning,
+  filters.morning,
+  filters.afternoon,
+  filters.evening,
 ]);
 
  
@@ -1393,7 +1404,7 @@ const applyProviderFilters = useCallback(
     nextNonStop = filters.nonStop,
     nextOneStop = filters.oneStop,
     nextPriceLimit = priceLimit,
-    nextDepartureTimes = [],
+    nextDepartureTimes = activeDepartureTimes,
     applyPrice = false,
   }: {
     nextSelectedAirlines?: string[];
@@ -1846,6 +1857,10 @@ if (!airlineFilteredFlights.length) {
     selectedAirlines,
     filters.nonStop,
     filters.oneStop,
+    filters.earlyMorning,
+    filters.morning,
+    filters.afternoon,
+    filters.evening,
     priceLimit,
     buildNextFilters,
     flightList,
@@ -1856,7 +1871,49 @@ if (!airlineFilteredFlights.length) {
 
 
 const sortedFlights = useMemo(() => {
-  const list = [...normalizedFlights];
+  const anyStop = filters.nonStop || filters.oneStop;
+  const anyTime =
+    filters.earlyMorning ||
+    filters.morning ||
+    filters.afternoon ||
+    filters.evening;
+
+  const list = normalizedFlights.filter((flight) => {
+    // At the slider maximum, price is unrestricted (keeps pricier "load more" results)
+    if (priceLimit < sliderMax && flight.priceNumber > priceLimit) {
+      return false;
+    }
+
+    if (
+      anyStop &&
+      !(
+        (filters.nonStop && flight.stops === "Non-stop") ||
+        (filters.oneStop && flight.stops === "1 Stop")
+      )
+    ) {
+      return false;
+    }
+
+    if (anyTime) {
+      // Handles "22:05" as well as "2026-12-17T22:05:00"
+      const match = String(flight.dep).match(/(\d{1,2}):\d{2}/);
+      if (!match) return false;
+
+      const hour = Number(match[1]);
+      const inSlot =
+        (filters.earlyMorning && hour < 6) ||
+        (filters.morning && hour >= 6 && hour < 12) ||
+        (filters.afternoon && hour >= 12 && hour < 18) ||
+        (filters.evening && hour >= 18 && hour < 24);
+
+      if (!inSlot) return false;
+    }
+
+    return (
+      selectedAirlines.length === 0 ||
+      selectedAirlines.includes(flight.airline)
+    );
+  });
 
   switch (sortBy) {
     case "Cheapest":
@@ -1888,7 +1945,7 @@ const sortedFlights = useMemo(() => {
   }
 
   return list;
-}, [normalizedFlights, sortBy]);
+}, [normalizedFlights, sortBy, priceLimit, sliderMax, filters, selectedAirlines]);
 
 console.log("========== FINAL UI FLIGHTS ==========");
 console.log("flightList:", flightList.length);
