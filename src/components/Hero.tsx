@@ -63,19 +63,6 @@ export function AnimatedPlanes() {
       >
         <PlaneIcon className="w-7 h-7 rotate-[-5deg]" />
       </motion.div>
-
-      <motion.div
-        className="absolute top-[75%] left-0 text-jetly-accent/20"
-        animate={{ x: ["-10%", "110%"] }}
-        transition={{
-          duration: 20,
-          repeat: Infinity,
-          ease: "linear",
-          delay: 1,
-        }}
-      >
-        <PlaneIcon className="w-5 h-5 rotate-[12deg]" />
-      </motion.div>
     </div>
   );
 }
@@ -83,53 +70,43 @@ export function AnimatedPlanes() {
 export default function Hero({ children }: HeroProps) {
   return (
     <section className="relative overflow-hidden bg-navy-900">
-      {/* Background Pattern */}
       <div className="absolute inset-0">
         <div
           className="absolute inset-0 opacity-30 bg-cover bg-center"
           style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%234f9cff' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM36 4V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://w3.org fill='none'%3E%3Cg fill='%234f9cff' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM36 4V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
           }}
         />
       </div>
 
       <AnimatedPlanes />
-
       <div className="absolute inset-0 bg-hero-gradient" />
 
-      <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-10">
-
+      <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-20 pb-4 sm:pt-24 sm:pb-6">
         <motion.h1
-          className="text-center text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight"
-          initial={{ opacity: 0, y: 30 }}
+          className="text-center text-2xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight"
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.5 }}
         >
           Plan Your Perfect Journey
         </motion.h1>
 
         <motion.p
-          className="mt-4 text-center text-lg md:text-xl text-jetly-accent/90 max-w-2xl mx-auto"
-          initial={{ opacity: 0, y: 20 }}
+          className="mt-2 sm:mt-3 text-center text-sm sm:text-base md:text-lg text-jetly-accent/90 max-w-2xl mx-auto"
+          initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 0.6,
-            delay: 0.15,
-          }}
+          transition={{ duration: 0.5, delay: 0.1 }}
         >
           Book flights, hotels and trains instantly with AI
         </motion.p>
 
-        {/* Travel Services */}
         {children && (
           <motion.div
-            className="mt-14"
-            initial={{ opacity: 0, y: 25 }}
+            className="mt-6 sm:mt-8"
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.5,
-              delay: 0.3,
-            }}
+            transition={{ duration: 0.4, delay: 0.2 }}
           >
             {children}
           </motion.div>
