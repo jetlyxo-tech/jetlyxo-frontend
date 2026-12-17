@@ -3,7 +3,7 @@ import axios, {
   InternalAxiosRequestConfig,
 } from "axios";
 
-import { getToken, removeToken } from "./auth";
+import { getToken, logout } from "./auth";
 import { API_URL } from "@/config/env";
 
 const apiClient = axios.create({
@@ -40,9 +40,7 @@ apiClient.interceptors.response.use(
         case 401:
           console.warn("Unauthorized. Please login again.");
           if (typeof window !== "undefined") {
-            removeToken();
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
+            logout();
             const currentUrl =
               window.location.pathname + window.location.search;
             sessionStorage.setItem("redirectAfterLogin", currentUrl);
