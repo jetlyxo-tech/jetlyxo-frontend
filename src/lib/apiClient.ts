@@ -1,9 +1,9 @@
-﻿import axios, {
+import axios, {
   AxiosError,
   InternalAxiosRequestConfig,
 } from "axios";
 
-import { getToken } from "./auth";
+import { getToken, removeToken } from "./auth";
 import { API_URL } from "@/config/env";
 
 const apiClient = axios.create({
@@ -11,13 +11,9 @@ const apiClient = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
-  timeout: 30000, // 30 seconds
+  timeout: 30000,
 });
 
-/**
- * Request Interceptor
- * Automatically attaches JWT token to every request.
- */
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const token = getToken();
@@ -31,10 +27,6 @@ apiClient.interceptors.request.use(
   (error: AxiosError) => Promise.reject(error)
 );
 
-/**
- * Response Interceptor
- * Handles common API errors globally.
- */
 apiClient.interceptors.response.use(
   (response) => response,
 
@@ -47,6 +39,21 @@ apiClient.interceptors.response.use(
 
         case 401:
           console.warn("Unauthorized. Please login again.");
+          if (typeof window !== "undefined") {
+            removeToken();
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            const currentUrl =
+              window.location.pathname + window.location.search;
+            sessionStorage.setItem("redirectAfterLogin", currentUrl);
+            sessionStorage.setItem(
+              "sessionExpired",
+              "Your session has expired. Please sign in again to complete your booking."
+            );
+            if (window.location.pathname !== "/login") {
+              window.location.href = `/login?redirect=${encodeURIComponent(currentUrl)}`;
+            }
+          }
           break;
 
         case 403:
@@ -62,9 +69,7 @@ apiClient.interceptors.response.use(
           break;
 
         default:
-          console.error(
-            `API Error: ${error.response.status}`
-          );
+          console.error(`API Error: ${error.response.status}`);
       }
     } else if (error.request) {
       console.error(
