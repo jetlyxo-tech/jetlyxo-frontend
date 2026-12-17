@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { COUNTRIES, DIAL_CODES } from "../../lib/countries";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -577,37 +578,11 @@ const query = new URLSearchParams({
                 }}
                 className="w-full h-11 px-3 rounded-lg bg-slate-800 border border-slate-700 focus:border-blue-500 focus:outline-none"
               >
-                <option value="IN">
-                  India
-                </option>
-
-                <option value="US">
-                  United States
-                </option>
-
-                <option value="GB">
-                  United Kingdom
-                </option>
-
-                <option value="CA">
-                  Canada
-                </option>
-
-                <option value="AU">
-                  Australia
-                </option>
-
-                <option value="AE">
-                  United Arab Emirates
-                </option>
-
-                <option value="SG">
-                  Singapore
-                </option>
-
-                <option value="OTHER">
-                  Other
-                </option>
+                {COUNTRIES.map((country) => (
+                  <option key={country.code} value={country.code}>
+                    {country.name}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -750,29 +725,11 @@ const query = new URLSearchParams({
       }
       className="h-11 w-28 px-2 rounded-lg bg-slate-800 border border-slate-700 focus:border-blue-500 focus:outline-none"
     >
-      <option value="+91">
-        +91 India
-      </option>
-
-      <option value="+1">
-        +1 USA/Canada
-      </option>
-
-      <option value="+44">
-        +44 UK
-      </option>
-
-      <option value="+61">
-        +61 Australia
-      </option>
-
-      <option value="+971">
-        +971 UAE
-      </option>
-
-      <option value="+65">
-        +65 Singapore
-      </option>
+      {DIAL_CODES.map((item) => (
+        <option key={item.dial} value={item.dial}>
+          {item.dial} {item.label}
+        </option>
+      ))}
     </select>
 
     {/* PHONE NUMBER */}
