@@ -694,9 +694,12 @@ const query = new URLSearchParams({
                     ariaLabel="Passport Country"
                     placeholder="Type a country name"
                     value={passportCountry}
-                    display={passportCountry || "Select passport country"}
+                    display={
+                      COUNTRIES.find((c) => c.code === passportCountry)?.name ??
+                      "Select passport country"
+                    }
                     options={COUNTRIES.map((c) => ({
-                      value: c.name,
+                      value: c.code,
                       label: c.name,
                       keywords: c.keywords,
                     }))}
