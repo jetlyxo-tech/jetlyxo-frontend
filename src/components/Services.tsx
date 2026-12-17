@@ -1,4 +1,3 @@
-
 "use client";
 
 import { motion } from "framer-motion";
@@ -15,73 +14,60 @@ const SERVICES = [
 export type ServiceType = "flights" | "buses" | "trains";
 
 type ServicesSectionProps = {
+  activeService?: ServiceType;
   onFlightsClick?: () => void;
   onBusesClick?: () => void;
   onTrainsClick?: () => void;
 };
 
 export default function Services({
+  activeService = "flights",
   onFlightsClick,
   onBusesClick,
   onTrainsClick,
 }: ServicesSectionProps) {
-  const handleClick = (api: typeof SERVICES[number]["api"]) => {
+  const handleClick = (api: (typeof SERVICES)[number]["api"]) => {
     if (api === "flights") onFlightsClick?.();
     if (api === "buses") onBusesClick?.();
     if (api === "trains") onTrainsClick?.();
   };
 
   return (
-    <section className="px-4">
-      <div className="max-w-7xl mx-auto">
-        <div
-          className="
-            grid
-            grid-cols-2
-            sm:grid-cols-3
-            md:grid-cols-4
-            xl:grid-cols-6
-            gap-4
-          "
-        >
-          {SERVICES.map((service, index) => (
-            <motion.div
-              key={service.name}
-              className="w-full"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.05 }}
-            >
-              <motion.button
-                type="button"
-                onClick={() => service.api && handleClick(service.api)}
-                whileHover={{ y: -5, scale: 1.03 }}
-                whileTap={{ scale: 0.98 }}
-                className="
-                  relative
-                  w-full
-                  h-32
-                  rounded-2xl
-                  glass-card
-                  flex
-                  flex-col
-                  items-center
-                  justify-center
-                  text-center
-                  transition-all
-                  hover:shadow-glow
-                  hover:border-jetly-accent/30
-                "
+    <section className="w-full">
+      <div className="max-w-4xl mx-auto">
+        <div className="grid grid-cols-3 md:grid-cols-6 gap-2.5 sm:gap-3.5">
+          {SERVICES.map((service, index) => {
+            const isActive = service.api === activeService;
+            return (
+              <motion.div
+                key={service.name}
+                className="w-full"
+                initial={{ opacity: 0, y: 15 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.04 }}
               >
-                <span className="text-3xl mb-2">{service.icon}</span>
-
-                <span className="font-semibold text-white">
-                  {service.name}
-                </span>
-              </motion.button>
-            </motion.div>
-          ))}
+                <motion.button
+                  type="button"
+                  onClick={() => service.api && handleClick(service.api)}
+                  whileHover={{ y: -3, scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  className={`relative w-full h-20 sm:h-24 rounded-2xl glass-card flex flex-col items-center justify-center text-center transition-all ${
+                    isActive
+                      ? "border-blue-500/80 bg-blue-600/15 shadow-glow"
+                      : "hover:shadow-glow hover:border-jetly-accent/30"
+                  }`}
+                >
+                  <span className="text-2xl sm:text-3xl mb-1 sm:mb-1.5">
+                    {service.icon}
+                  </span>
+                  <span className="text-xs sm:text-sm font-semibold text-white">
+                    {service.name}
+                  </span>
+                </motion.button>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>
