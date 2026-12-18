@@ -479,6 +479,8 @@ scroll();
               <div
                 className="
                   inline-flex
+                  max-w-full
+                  overflow-x-auto
                   rounded-xl
                   border border-slate-700
                   bg-slate-800/80

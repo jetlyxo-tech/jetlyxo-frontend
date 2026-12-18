@@ -752,7 +752,7 @@ const query = new URLSearchParams({
             .slice(0, 15)
         )
       }
-      className="flex-1 h-11 px-3 rounded-lg bg-slate-800 border border-slate-700 focus:border-blue-500 focus:outline-none"
+      className="flex-1 min-w-0 h-11 px-3 rounded-lg bg-slate-800 border border-slate-700 focus:border-blue-500 focus:outline-none"
     />
 
   </div>

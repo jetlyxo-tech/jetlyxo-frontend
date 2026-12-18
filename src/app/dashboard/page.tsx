@@ -157,11 +157,11 @@ export default function Page() {
       <Header />
 
       <div className="container mx-auto px-4 pb-12">
-        <div className="flex gap-6">
+        <div className="flex flex-col gap-6 md:flex-row">
 
           <DashboardSidebar />
 
-          <div className="flex-1 space-y-6">
+          <div className="flex-1 min-w-0 space-y-6">
 
             {/* HEADER */}
             <div className="glass-card p-5">
@@ -169,12 +169,12 @@ export default function Page() {
                 Dashboard
               </h1>
 
-              <div className="flex gap-2 mt-3">
+              <div className="flex gap-2 mt-3 overflow-x-auto">
                 {searchTabs.map((t) => (
                   <button
                     key={t.id}
                     onClick={() => setMode(t.id)}
-                    className={`px-3 py-2 rounded ${
+                    className={`px-3 py-2 rounded whitespace-nowrap shrink-0 ${
                       mode === t.id
                         ? "bg-blue-600 text-white"
                         : "bg-white/10 text-white"

@@ -105,3 +105,14 @@ body {
 .animate-shake {
   animation: shake 1s infinite;
 }
+
+/* ---- Mobile safety rules: phones only (below 768px). Desktop is untouched. ---- */
+@media (max-width: 767px) {
+  /* 16px stops iOS Safari from zooming in when a field is focused */
+  input, select, textarea { font-size: 16px; }
+  img, video, canvas { max-width: 100%; height: auto; }
+  /* last-resort guard against sideways scrolling */
+  html, body { overflow-x: clip; }
+  /* long emails, IDs and URLs wrap instead of stretching the page */
+  p, h1, h2, h3, h4, td, th, label { overflow-wrap: anywhere; }
+}
