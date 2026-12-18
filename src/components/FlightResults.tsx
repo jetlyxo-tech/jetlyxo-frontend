@@ -9,6 +9,7 @@ import {
   useRef,
 } from "react";
 import { motion } from "framer-motion";
+import FlightFilterBar from "./FlightFilterBar";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -1030,6 +1031,9 @@ export default function FlightResults({
   const [selectedAirlines, setSelectedAirlines] =
     useState<string[]>([]);
 
+  const [maxStops, setMaxStops] = useState<number | null>(null);
+  const [durationLimit, setDurationLimit] = useState<number | null>(null);
+
   const [priceLimit, setPriceLimit] =
     useState(0);
 
@@ -1085,6 +1089,8 @@ useEffect(() => {
   setSliderMax(highest);
   setPriceLimit(highest);
   setSelectedAirlines([]);
+  setMaxStops(null);
+  setDurationLimit(null);
   setFilters({
     nonStop: false,
     oneStop: false,
@@ -1883,6 +1889,20 @@ const sortedFlights = useMemo(() => {
       return false;
     }
 
+    if (maxStops !== null) {
+      const count = /non/i.test(String(flight.stops))
+        ? 0
+        : Number(String(flight.stops).match(/\d+/)?.[0] ?? 0);
+      if (count > maxStops) return false;
+    }
+
+    if (
+      durationLimit !== null &&
+      parseDuration(flight.duration) > durationLimit
+    ) {
+      return false;
+    }
+
     if (
       anyStop &&
       !(
@@ -1963,7 +1983,14 @@ const sortedFlights = useMemo(() => {
   }
 
   return list;
-}, [normalizedFlights, sortBy, priceLimit, sliderMax, filters, selectedAirlines]);
+}, [normalizedFlights, sortBy, priceLimit, sliderMax, filters, selectedAirlines, maxStops, durationLimit]);
+
+  const durationRange: [number, number] = normalizedFlights.length
+    ? [
+        Math.min(...normalizedFlights.map((f) => parseDuration(f.duration))),
+        Math.max(...normalizedFlights.map((f) => parseDuration(f.duration))),
+      ]
+    : [0, 0];
 
   const lowestPrice = sortedFlights.length
     ? Math.min(...sortedFlights.map((f) => f.priceNumber))
@@ -2340,6 +2367,37 @@ setPriceLimit(originalMax);
       =========================================== */}
 
       <section>
+
+        <FlightFilterBar
+          filters={filters}
+          setFilters={setFilters}
+          maxStops={maxStops}
+          setMaxStops={setMaxStops}
+          airlines={airlines}
+          selectedAirlines={selectedAirlines}
+          setSelectedAirlines={setSelectedAirlines}
+          priceLimit={priceLimit}
+          setPriceLimit={setPriceLimit}
+          sliderMax={sliderMax}
+          durationLimit={durationLimit}
+          setDurationLimit={setDurationLimit}
+          durationRange={durationRange}
+          resultCount={sortedFlights.length}
+          onClearAll={() => {
+            setFilters({
+              nonStop: false,
+              oneStop: false,
+              earlyMorning: false,
+              morning: false,
+              afternoon: false,
+              evening: false,
+            });
+            setSelectedAirlines([]);
+            setMaxStops(null);
+            setDurationLimit(null);
+            setPriceLimit(sliderMax);
+          }}
+        />
 
         {/* BEST / CHEAPEST TABS */}
 
