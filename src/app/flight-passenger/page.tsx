@@ -3,7 +3,7 @@
 import { COUNTRIES, DIAL_CODES } from "../../lib/countries";
 import SearchableSelect from "@/components/SearchableSelect";
 import { rememberReturnUrl } from "@/lib/session";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { fareQuote } from "@/lib/api";
@@ -54,6 +54,53 @@ function FlightPassengerPageContent() {
   const [passportCountry, setPassportCountry] = useState("");
 
   const [loading, setLoading] = useState(false);
+
+  /* Check the fare as soon as the page opens, so a sold-out fare shows
+     straight away and a good one is not left to expire while the form is filled */
+  const quoteRef = useRef<{ at: number; quote: any } | null>(null);
+  const [fareProblem, setFareProblem] = useState(false);
+
+  const requestQuote = () =>
+    fareQuote({
+      id: flightId,
+      searchId,
+      tId,
+    
+      returnId:
+        tripType === "ROUND_TRIP" ? returnFlightId : "",
+    
+      returnTId:
+        tripType === "ROUND_TRIP" ? returnTId : "",
+    
+      adt: adults,
+      chd: children,
+      inf: infants,
+    });
+
+  const getFreshQuote = async () => {
+    const saved = quoteRef.current;
+    // A check made in the last 90 seconds is reused; otherwise ask again
+    if (saved && Date.now() - saved.at < 90_000) return saved.quote;
+    const quote = await requestQuote();
+    quoteRef.current = { at: Date.now(), quote };
+    return quote;
+  };
+
+  useEffect(() => {
+    if (!flightId || !searchId) return;
+    let cancelled = false;
+    requestQuote()
+      .then((quote: any) => {
+        if (!cancelled) quoteRef.current = { at: Date.now(), quote };
+      })
+      .catch(() => {
+        if (!cancelled) setFareProblem(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flightId, searchId]);
 
   /* =========================
      CALCULATE AGE
@@ -198,7 +245,11 @@ function FlightPassengerPageContent() {
 
       /* ---------- PHONE ---------- */
 
-      const normalizedPhone = phone.trim();
+      // Indian numbers are sent without the leading 0
+      const normalizedPhone =
+        phoneCountryCode === "+91"
+          ? phone.trim().replace(/^0+/, "")
+          : phone.trim();
 
       if (
   !/^\d{7,15}$/.test(normalizedPhone)
@@ -229,21 +280,7 @@ function FlightPassengerPageContent() {
          FARE QUOTE
       ========================= */
 
-const quote = await fareQuote({
-  id: flightId,
-  searchId,
-  tId,
-
-  returnId:
-    tripType === "ROUND_TRIP" ? returnFlightId : "",
-
-  returnTId:
-    tripType === "ROUND_TRIP" ? returnTId : "",
-
-  adt: adults,
-  chd: children,
-  inf: infants,
-});
+const quote = await getFreshQuote();
       console.log("========== FRONTEND FARE QUOTE ==========");
 console.log(JSON.stringify(quote, null, 2));
 console.log("dId:", quote?.dId);
@@ -355,11 +392,23 @@ const query = new URLSearchParams({
         err
       );
 
-      toast.error(
+      const message: string =
         err?.response?.data?.message ??
-          err?.message ??
-          "Something went wrong."
-      );
+        err?.message ??
+        "Something went wrong.";
+
+      if (/confirm the fare|sold out|expired/i.test(message)) {
+        setFareProblem(true);
+        toast.error(
+          "This fare is no longer available. Please search again and pick a flight.",
+          {
+            duration: 15000,
+            action: { label: "Search again", onClick: () => router.push("/") },
+          }
+        );
+      } else {
+        toast.error(message);
+      }
     } finally {
       setLoading(false);
     }
@@ -383,6 +432,25 @@ const query = new URLSearchParams({
             they appear on the travel documents.
           </p>
         </div>
+
+        {fareProblem && (
+          <div className="mb-6 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-amber-100">
+            <p className="font-semibold">
+              This fare may no longer be available.
+            </p>
+            <p className="mt-1 text-sm">
+              The airline did not confirm this fare. Please search again
+              and choose a flight.
+            </p>
+            <button
+              type="button"
+              onClick={() => router.push("/")}
+              className="mt-3 rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-900"
+            >
+              Search again
+            </button>
+          </div>
+        )}
 
         {/* =========================
             FLIGHT SUMMARY
