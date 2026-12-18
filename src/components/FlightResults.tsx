@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import {
+  Fragment,
   useState,
   useMemo,
   useEffect,
@@ -40,6 +41,7 @@ const AIRLINE_CODE_FALLBACKS: Record<string, string> = {
 --------------------------------------------- */
 
 const SORT_OPTIONS = [
+  "Best",
   "Cheapest",
   "Fastest",
   "Departure Time",
@@ -1012,7 +1014,7 @@ export default function FlightResults({
 
   const [sortBy, setSortBy] =
     useState<(typeof SORT_OPTIONS)[number]>(
-      "Cheapest"
+      "Best"
     );
 
   const [filters, setFilters] = useState({
@@ -1915,6 +1917,23 @@ const sortedFlights = useMemo(() => {
   });
 
   switch (sortBy) {
+    case "Best": {
+      // Best = cheap and quick: add each flight's price rank and duration rank
+      const byPrice = [...list].sort((a, b) => a.priceNumber - b.priceNumber);
+      const byTime = [...list].sort(
+        (a, b) => parseDuration(a.duration) - parseDuration(b.duration)
+      );
+      const score = new Map<string | number, number>();
+      byPrice.forEach((f, i) => score.set(f.id, i));
+      byTime.forEach((f, i) => score.set(f.id, (score.get(f.id) ?? 0) + i));
+      list.sort(
+        (a, b) =>
+          (score.get(a.id) ?? 0) - (score.get(b.id) ?? 0) ||
+          a.priceNumber - b.priceNumber
+      );
+      break;
+    }
+
     case "Cheapest":
       list.sort(
         (a, b) =>
@@ -1945,6 +1964,16 @@ const sortedFlights = useMemo(() => {
 
   return list;
 }, [normalizedFlights, sortBy, priceLimit, sliderMax, filters, selectedAirlines]);
+
+  const lowestPrice = sortedFlights.length
+    ? Math.min(...sortedFlights.map((f) => f.priceNumber))
+    : null;
+
+  const travellerCount = sortedFlights[0]
+    ? (sortedFlights[0].adults ?? 1) +
+      (sortedFlights[0].children ?? 0) +
+      (sortedFlights[0].infants ?? 0)
+    : 1;
 
 console.log("========== FINAL UI FLIGHTS ==========");
 console.log("flightList:", flightList.length);
@@ -2312,26 +2341,56 @@ setPriceLimit(originalMax);
 
       <section>
 
-        {/* SORT BAR */}
+        {/* BEST / CHEAPEST TABS */}
 
-        <div className="glass-card p-3 mb-6 flex gap-2 overflow-x-auto">
+        <div className="mb-6">
+          <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+            {(["Best", "Cheapest"] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setSortBy(tab)}
+                className={`px-4 py-3 text-left transition ${
+                  sortBy === tab
+                    ? "bg-gradient-to-r from-blue-600 to-cyan-500 text-white"
+                    : "text-white/80 hover:bg-white/10"
+                }`}
+              >
+                <span className="block font-semibold">{tab}</span>
+                <span className="block text-xs opacity-80">
+                  {tab === "Best"
+                    ? "Price and speed combined"
+                    : lowestPrice !== null
+                    ? `from ₹${lowestPrice.toLocaleString("en-IN")}`
+                    : "Lowest fares first"}
+                </span>
+              </button>
+            ))}
+          </div>
 
-          {SORT_OPTIONS.map((option) => (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-white/60">
+            <span>
+              Prices shown for {travellerCount} traveller
+              {travellerCount === 1 ? "" : "s"}
+            </span>
 
-            <button
-              key={option}
-              onClick={() => setSortBy(option)}
-              className={`px-4 py-2 rounded-xl whitespace-nowrap transition ${
-                sortBy === option
-                  ? "bg-gradient-to-r from-blue-600 to-cyan-500 text-white"
-                  : "bg-white/10 text-white hover:bg-white/20"
-              }`}
-            >
-              {option}
-            </button>
-
-          ))}
-
+            <label className="flex items-center gap-2">
+              <span>Sorted by</span>
+              <select
+                value={sortBy}
+                onChange={(e) =>
+                  setSortBy(e.target.value as (typeof SORT_OPTIONS)[number])
+                }
+                className="rounded-lg border border-white/10 bg-slate-900 px-2 py-1 text-white"
+              >
+                {SORT_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {option === "Best" ? "Top flights" : option}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         </div>
 
          <div className="space-y-4">
@@ -2348,8 +2407,14 @@ setPriceLimit(originalMax);
     </div>
   ) : (
         sortedFlights.map((flight, i) => (
+          <Fragment key={flight.id}>
+            {(sortBy === "Best" || sortBy === "Cheapest") && i === 0 && (
+              <h3 className="text-lg font-semibold text-white">Top flights</h3>
+            )}
+            {(sortBy === "Best" || sortBy === "Cheapest") && i === 4 && (
+              <h3 className="pt-4 text-lg font-semibold text-white">Other flights</h3>
+            )}
             <motion.div
-              key={flight.id}
               className="
                 glass-card
                 p-6
@@ -2864,6 +2929,7 @@ setPriceLimit(originalMax);
 />
               </div>
             </motion.div>
+          </Fragment>
                    )))}
         </div>
 

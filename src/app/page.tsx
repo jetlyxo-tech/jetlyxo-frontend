@@ -42,7 +42,7 @@ export default function Home() {
 
 const [selectedService, setSelectedService] = useState<
   "flights" | "buses" | "trains" | null
->(null);
+>("flights");
 
   const [requestLock, setRequestLock] = useState(false);
 
