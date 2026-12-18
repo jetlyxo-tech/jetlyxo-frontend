@@ -5,12 +5,12 @@ import { motion } from "framer-motion";
 const FEATURES = [
   {
     title: "Best Prices",
-    description: "Guaranteed lowest fares on all bookings.",
+    description: "Compare live fares from airlines in one search.",
     icon: "💰",
   },
   {
     title: "Secure Payments",
-    description: "100% safe and protected transactions.",
+    description: "Payments are processed securely through Razorpay.",
     icon: "🔒",
   },
   {

@@ -16,21 +16,21 @@ export default function Trust() {
             <span className="text-3xl">✈️</span>
             <div>
               <p className="font-semibold text-white">Trusted by travelers</p>
-              <p className="text-white/60 text-sm">1M+ bookings</p>
+              <p className="text-white/60 text-sm">Flights, buses and trains in one place</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-3xl">🔐</span>
             <div>
               <p className="font-semibold text-white">Secure payment gateway</p>
-              <p className="text-white/60 text-sm">PCI DSS compliant</p>
+              <p className="text-white/60 text-sm">Payments processed through Razorpay</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-3xl">⚡</span>
             <div>
-              <p className="font-semibold text-white">Real-time booking</p>
-              <p className="text-white/60 text-sm">Instant confirmation</p>
+              <p className="font-semibold text-white">Live fares</p>
+              <p className="text-white/60 text-sm">Real-time airline availability</p>
             </div>
           </div>
         </motion.div>
