@@ -156,7 +156,7 @@ export default function Page() {
     <main className="min-h-screen bg-navy-950">
       <Header />
 
-      <div className="container mx-auto px-4 pb-12">
+      <div className="container mx-auto px-3 sm:px-4 pb-12">
         <div className="flex flex-col gap-6 md:flex-row">
 
           <DashboardSidebar />

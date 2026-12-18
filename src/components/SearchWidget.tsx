@@ -417,7 +417,7 @@ scroll();
   return (
     <section
       id="search"
-      className="relative mt-8 px-4 pb-12"
+      className="relative mt-8 px-2 pb-12 sm:px-4"
     >
       <div className="max-w-7xl mx-auto">
         <motion.div
@@ -437,7 +437,7 @@ scroll();
               HEADER
           ========================================================== */}
 
-          <div className="px-5 pt-6 md:px-7 md:pt-7 lg:px-8">
+          <div className="px-4 pt-6 sm:px-5 md:px-7 md:pt-7 lg:px-8">
             <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
               <div>
                 <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
@@ -494,10 +494,12 @@ scroll();
                     onClick={() => setActiveTab(tab.id)}
                     className={`
                       rounded-lg
-                      px-4
+                      px-3
+                      sm:px-4
                       py-2.5
                       text-sm
                       font-semibold
+                      whitespace-nowrap
                       transition-all
                       md:px-5
                       ${
@@ -520,7 +522,7 @@ scroll();
 
           <form
             onSubmit={handleSearch}
-            className="px-5 pb-6 pt-5 md:px-7 md:pb-7 lg:px-8"
+            className="px-3 pb-6 pt-5 sm:px-5 md:px-7 md:pb-7 lg:px-8"
           >
             <div
               className="
@@ -705,13 +707,16 @@ scroll();
                     className="
   absolute
   z-20
-  right-0
-  top-1/2
+  right-4
+  top-full
   flex
   h-10
   w-10
   -translate-y-1/2
-  translate-x-1/2
+  translate-x-0
+  lg:right-0
+  lg:top-1/2
+  lg:translate-x-1/2
   items-center
   justify-center
   rounded-full
@@ -923,6 +928,8 @@ scroll();
                           text-white
                           outline-none
                           [color-scheme:dark]
+                          text-left
+                          [&::-webkit-date-and-time-value]:text-left
                         "
                       />
                     </div>
@@ -979,6 +986,8 @@ scroll();
                             text-white
                             outline-none
                             [color-scheme:dark]
+                          text-left
+                          [&::-webkit-date-and-time-value]:text-left
                           "
                         />
                       </div>

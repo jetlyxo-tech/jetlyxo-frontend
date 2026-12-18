@@ -18,7 +18,7 @@ export default function DashboardSection({
 }: DashboardSectionProps) {
   return (
     <motion.section
-      className="glass-card p-5 md:p-6"
+      className="glass-card p-2 sm:p-5 md:p-6"
       initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
