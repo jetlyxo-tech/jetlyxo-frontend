@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useState, useRef } from "react";
+import PillMenu from "./PillMenu";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   MapPin,
@@ -475,44 +476,32 @@ scroll();
                 TRIP TYPE TABS
             ========================================================== */}
 
-            <div className="mt-6">
-              <div
-                className="
-                  inline-flex
-                  max-w-full
-                  overflow-x-auto
-                  rounded-xl
-                  border border-slate-700
-                  bg-slate-800/80
-                  p-1
-                "
-              >
-                {TABS.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`
-                      rounded-lg
-                      px-3
-                      sm:px-4
-                      py-2.5
-                      text-sm
-                      font-semibold
-                      whitespace-nowrap
-                      transition-all
-                      md:px-5
-                      ${
-                        activeTab === tab.id
-                          ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-900/30"
-                          : "text-slate-400 hover:bg-slate-700/70 hover:text-white"
-                      }
-                    `}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
+            <div className="mt-6 flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <PillMenu
+                ariaLabel="Trip type"
+                label={TABS.find((t) => t.id === activeTab)?.label ?? "Trip"}
+                value={activeTab}
+                options={TABS.map((t) => ({ value: t.id, label: t.label }))}
+                onChange={(v) => setActiveTab(v as Tab)}
+              />
+              <PillMenu
+                ariaLabel="Travellers"
+                icon="👤"
+                label={String(adults + children + infants)}
+                onClick={() => {
+                  setShowTravellerPanel(true);
+                  document
+                    .getElementById("travellers-field")
+                    ?.scrollIntoView({ block: "center", behavior: "smooth" });
+                }}
+              />
+              <PillMenu
+                ariaLabel="Cabin class"
+                label={getCabinLabel()}
+                value={cabin}
+                options={CABINS}
+                onChange={setCabin}
+              />
             </div>
           </div>
 
@@ -1002,6 +991,7 @@ scroll();
                 <div className="relative min-w-0 flex-[1]">
                   <button
                     type="button"
+                    id="travellers-field"
                     onClick={() =>
                       setShowTravellerPanel(
                         !showTravellerPanel
