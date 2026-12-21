@@ -448,7 +448,7 @@ scroll();
   return (
     <section
       id="search"
-      className="relative mt-8 px-2 pb-12 sm:px-4"
+      className="relative mt-4 px-2 pb-6 sm:px-4"
     >
       <div className="max-w-7xl mx-auto">
         <motion.div
@@ -827,17 +827,17 @@ scroll();
 
           <form
             onSubmit={handleSearch}
-            className="px-3 pb-6 pt-5 sm:px-5 md:px-7 md:pb-7 lg:px-8"
+            className="px-3 pb-5 pt-4 sm:px-5 md:px-7 md:pb-6 lg:px-8"
           >
             <div
               className="
                 relative
-                mb-8
+                mb-3
                 rounded-2xl
                 border border-slate-700/70
                 bg-slate-900/80
                 p-2
-                pb-7
+                pb-8
                 shadow-inner
               "
             >
@@ -1238,7 +1238,7 @@ scroll();
               </div>
 
               {/* FLOATING SEARCH BUTTON */}
-              <div className="absolute -bottom-6 left-1/2 z-10 -translate-x-1/2">
+              <div className="absolute -bottom-5 left-1/2 z-20 -translate-x-1/2">
                 <motion.button
                   whileHover={{ scale: 1.04 }}
                   whileTap={{ scale: 0.97 }}
