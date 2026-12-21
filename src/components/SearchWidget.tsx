@@ -514,17 +514,303 @@ scroll();
                 options={TABS.map((t) => ({ value: t.id, label: t.label }))}
                 onChange={(v) => setActiveTab(v as Tab)}
               />
-              <PillMenu
-                ariaLabel="Travellers"
-                icon="👤"
-                label={String(adults + children + infants)}
-                onClick={() => {
-                  setShowTravellerPanel(true);
-                  document
-                    .getElementById("travellers-field")
-                    ?.scrollIntoView({ block: "center", behavior: "smooth" });
-                }}
-              />
+              <div className="relative">
+                <PillMenu
+                  ariaLabel="Travellers"
+                  icon="👤"
+                  label={String(adults + children + infants)}
+                  onClick={() => setShowTravellerPanel((prev) => !prev)}
+                />
+                  {/* =================================================
+                      TRAVELLER POPOVER
+                  ================================================== */}
+
+                  <AnimatePresence>
+                    {showTravellerPanel && (
+                      <motion.div
+                        initial={{
+                          opacity: 0,
+                          y: -8,
+                          scale: 0.98,
+                        }}
+                        animate={{
+                          opacity: 1,
+                          y: 0,
+                          scale: 1,
+                        }}
+                        exit={{
+                          opacity: 0,
+                          y: -8,
+                          scale: 0.98,
+                        }}
+                        transition={{ duration: 0.18 }}
+                        className="
+                          absolute
+                          left-0
+                          top-[calc(100%+8px)]
+                          z-50
+                          w-full
+                          min-w-[280px]
+                          rounded-2xl
+                          border
+                          border-slate-700
+                          bg-slate-900
+                          p-5
+                          shadow-2xl
+                        "
+                      >
+                        <div className="mb-4">
+                          <h3 className="text-sm font-semibold text-white">
+                            Travellers
+                          </h3>
+ 
+                          <p className="mt-1 text-xs text-slate-500">
+                            Select the number of travellers
+                          </p>
+                        </div>
+{/* ADULTS */}
+<div className="flex items-center justify-between rounded-xl border border-slate-700 bg-slate-800/70 p-3">
+  <div className="flex items-center gap-3">
+    <div className="rounded-lg bg-blue-500/10 p-2">
+      <Users
+        size={18}
+        className="text-blue-400"
+      />
+    </div>
+
+    <div>
+      <p className="text-sm font-medium text-white">
+        Adults
+      </p>
+      <p className="text-xs text-slate-500">
+        12+ years
+      </p>
+    </div>
+  </div>
+
+  <div className="flex items-center gap-2">
+    <button
+      type="button"
+      disabled={adults <= 1}
+      onClick={() =>
+        setAdults(Math.max(1, adults - 1))
+      }
+      className="
+        flex h-8 w-8 items-center justify-center
+        rounded-full border border-slate-600
+        text-white transition
+        hover:border-blue-500 hover:bg-blue-500/10
+        disabled:cursor-not-allowed disabled:opacity-40
+      "
+    >
+      −
+    </button>
+
+    <span className="w-6 text-center text-sm font-semibold text-white">
+      {adults}
+    </span>
+
+    <button
+      type="button"
+      disabled={adults >= 6}
+      onClick={() =>
+        setAdults(Math.min(6, adults + 1))
+      }
+      className="
+        flex h-8 w-8 items-center justify-center
+        rounded-full border border-slate-600
+        text-white transition
+        hover:border-blue-500 hover:bg-blue-500/10
+        disabled:cursor-not-allowed disabled:opacity-40
+      "
+    >
+      +
+    </button>
+  </div>
+</div>
+
+{/* CHILDREN */}
+<div className="mt-3 flex items-center justify-between rounded-xl border border-slate-700 bg-slate-800/70 p-3">
+  <div className="flex items-center gap-3">
+    <div className="rounded-lg bg-indigo-500/10 p-2 text-lg">
+      👦
+    </div>
+
+    <div>
+      <p className="text-sm font-medium text-white">
+        Children
+      </p>
+      <p className="text-xs text-slate-500">
+        Aged 2–11
+      </p>
+    </div>
+  </div>
+
+  <div className="flex items-center gap-2">
+    <button
+      type="button"
+      disabled={children <= 0}
+      onClick={() =>
+        setChildren(Math.max(0, children - 1))
+      }
+      className="
+        flex h-8 w-8 items-center justify-center
+        rounded-full border border-slate-600
+        text-white transition
+        hover:border-blue-500 hover:bg-blue-500/10
+        disabled:cursor-not-allowed disabled:opacity-40
+      "
+    >
+      −
+    </button>
+
+    <span className="w-6 text-center text-sm font-semibold text-white">
+      {children}
+    </span>
+
+    <button
+      type="button"
+      disabled={children >= 6}
+      onClick={() =>
+        setChildren(Math.min(6, children + 1))
+      }
+      className="
+        flex h-8 w-8 items-center justify-center
+        rounded-full border border-slate-600
+        text-white transition
+        hover:border-blue-500 hover:bg-blue-500/10
+        disabled:cursor-not-allowed disabled:opacity-40
+      "
+    >
+      +
+    </button>
+  </div>
+</div>
+
+{/* INFANTS */}
+<div className="mt-3 flex items-center justify-between rounded-xl border border-slate-700 bg-slate-800/70 p-3">
+  <div className="flex items-center gap-3">
+    <div className="rounded-lg bg-pink-500/10 p-2 text-lg">
+      👶
+    </div>
+
+    <div>
+      <p className="text-sm font-medium text-white">
+        Infants
+      </p>
+      <p className="text-xs text-slate-500">
+        Under 2, on lap
+      </p>
+    </div>
+  </div>
+
+  <div className="flex items-center gap-2">
+    <button
+      type="button"
+      disabled={infants <= 0}
+      onClick={() =>
+        setInfants(Math.max(0, infants - 1))
+      }
+      className="
+        flex h-8 w-8 items-center justify-center
+        rounded-full border border-slate-600
+        text-white transition
+        hover:border-blue-500 hover:bg-blue-500/10
+        disabled:cursor-not-allowed disabled:opacity-40
+      "
+    >
+      −
+    </button>
+
+    <span className="w-6 text-center text-sm font-semibold text-white">
+      {infants}
+    </span>
+
+    <button
+      type="button"
+      disabled={infants >= 6}
+      onClick={() =>
+        setInfants(Math.min(6, infants + 1))
+      }
+      className="
+        flex h-8 w-8 items-center justify-center
+        rounded-full border border-slate-600
+        text-white transition
+        hover:border-blue-500 hover:bg-blue-500/10
+        disabled:cursor-not-allowed disabled:opacity-40
+      "
+    >
+      +
+    </button>
+  </div>
+</div>
+
+                        <div className="mt-4">
+                          <label className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                            <Briefcase size={14} />
+                            Cabin Class
+                          </label>
+
+                          <select
+                            value={cabin}
+                            onChange={(e) =>
+                              setCabin(e.target.value)
+                            }
+                            className="
+                              h-11
+                              w-full
+                              rounded-xl
+                              border
+                              border-slate-700
+                              bg-slate-800
+                              px-3
+                              text-sm
+                              font-medium
+                              text-white
+                              outline-none
+                              focus:border-blue-500
+                              focus:ring-2
+                              focus:ring-blue-500/20
+                            "
+                          >
+                            {CABINS.map((item) => (
+                              <option
+                                key={item.value}
+                                value={item.value}
+                              >
+                                {item.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="mt-4 flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const snap = travellerSnapshot.current;
+                              setAdults(snap.adults);
+                              setChildren(snap.children);
+                              setInfants(snap.infants);
+                              setCabin(snap.cabin);
+                              setShowTravellerPanel(false);
+                            }}
+                            className="w-1/3 rounded-xl border border-slate-600 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-slate-800"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setShowTravellerPanel(false)}
+                            className="w-2/3 rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500"
+                          >
+                            Done
+                          </button>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+              </div>
               <PillMenu
                 ariaLabel="Cabin class"
                 label={getCabinLabel()}
@@ -949,365 +1235,6 @@ scroll();
                   />
                 )}
 
-                {/* ===================================================
-                    TRAVELLERS + CABIN
-                ==================================================== */}
-
-                <div className="relative min-w-0 flex-[1]">
-                  <button
-                    type="button"
-                    id="travellers-field"
-                    onClick={() =>
-                      setShowTravellerPanel(
-                        !showTravellerPanel
-                      )
-                    }
-                    className="
-                      flex
-                      h-[78px]
-                      w-full
-                      flex-col
-                      justify-center
-                      rounded-xl
-                      border
-                      border-slate-700
-                      bg-slate-800/80
-                      px-4
-                      text-left
-                      transition
-                      hover:border-slate-600
-                      focus:border-blue-500
-                      focus:outline-none
-                      focus:ring-2
-                      focus:ring-blue-500/20
-                    "
-                  >
-                    <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                      Travellers & Class
-                    </span>
-
-                    <div className="mt-1 flex items-center gap-2">
-                      <Users
-                        size={17}
-                        className="shrink-0 text-blue-400"
-                      />
-
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-white">
-                          {getTravellerLabel()}
-                        </p>
-
-                        <p className="truncate text-xs text-slate-400">
-                          {getCabinLabel()}
-                        </p>
-                      </div>
-
-                      <ChevronDown
-                        size={17}
-                        className={`
-                          shrink-0
-                          text-slate-500
-                          transition-transform
-                          ${
-                            showTravellerPanel
-                              ? "rotate-180"
-                              : ""
-                          }
-                        `}
-                      />
-                    </div>
-                  </button>
-
-                  {/* =================================================
-                      TRAVELLER POPOVER
-                  ================================================== */}
-
-                  <AnimatePresence>
-                    {showTravellerPanel && (
-                      <motion.div
-                        initial={{
-                          opacity: 0,
-                          y: -8,
-                          scale: 0.98,
-                        }}
-                        animate={{
-                          opacity: 1,
-                          y: 0,
-                          scale: 1,
-                        }}
-                        exit={{
-                          opacity: 0,
-                          y: -8,
-                          scale: 0.98,
-                        }}
-                        transition={{ duration: 0.18 }}
-                        className="
-                          absolute
-                          right-0
-                          top-[calc(100%+10px)]
-                          z-50
-                          w-full
-                          min-w-[280px]
-                          rounded-2xl
-                          border
-                          border-slate-700
-                          bg-slate-900
-                          p-5
-                          shadow-2xl
-                        "
-                      >
-                        <div className="mb-4">
-                          <h3 className="text-sm font-semibold text-white">
-                            Travellers
-                          </h3>
- 
-                          <p className="mt-1 text-xs text-slate-500">
-                            Select the number of travellers
-                          </p>
-                        </div>
-{/* ADULTS */}
-<div className="flex items-center justify-between rounded-xl border border-slate-700 bg-slate-800/70 p-3">
-  <div className="flex items-center gap-3">
-    <div className="rounded-lg bg-blue-500/10 p-2">
-      <Users
-        size={18}
-        className="text-blue-400"
-      />
-    </div>
-
-    <div>
-      <p className="text-sm font-medium text-white">
-        Adults
-      </p>
-      <p className="text-xs text-slate-500">
-        12+ years
-      </p>
-    </div>
-  </div>
-
-  <div className="flex items-center gap-2">
-    <button
-      type="button"
-      disabled={adults <= 1}
-      onClick={() =>
-        setAdults(Math.max(1, adults - 1))
-      }
-      className="
-        flex h-8 w-8 items-center justify-center
-        rounded-full border border-slate-600
-        text-white transition
-        hover:border-blue-500 hover:bg-blue-500/10
-        disabled:cursor-not-allowed disabled:opacity-40
-      "
-    >
-      −
-    </button>
-
-    <span className="w-6 text-center text-sm font-semibold text-white">
-      {adults}
-    </span>
-
-    <button
-      type="button"
-      disabled={adults >= 6}
-      onClick={() =>
-        setAdults(Math.min(6, adults + 1))
-      }
-      className="
-        flex h-8 w-8 items-center justify-center
-        rounded-full border border-slate-600
-        text-white transition
-        hover:border-blue-500 hover:bg-blue-500/10
-        disabled:cursor-not-allowed disabled:opacity-40
-      "
-    >
-      +
-    </button>
-  </div>
-</div>
-
-{/* CHILDREN */}
-<div className="mt-3 flex items-center justify-between rounded-xl border border-slate-700 bg-slate-800/70 p-3">
-  <div className="flex items-center gap-3">
-    <div className="rounded-lg bg-indigo-500/10 p-2 text-lg">
-      👦
-    </div>
-
-    <div>
-      <p className="text-sm font-medium text-white">
-        Children
-      </p>
-      <p className="text-xs text-slate-500">
-        Aged 2–11
-      </p>
-    </div>
-  </div>
-
-  <div className="flex items-center gap-2">
-    <button
-      type="button"
-      disabled={children <= 0}
-      onClick={() =>
-        setChildren(Math.max(0, children - 1))
-      }
-      className="
-        flex h-8 w-8 items-center justify-center
-        rounded-full border border-slate-600
-        text-white transition
-        hover:border-blue-500 hover:bg-blue-500/10
-        disabled:cursor-not-allowed disabled:opacity-40
-      "
-    >
-      −
-    </button>
-
-    <span className="w-6 text-center text-sm font-semibold text-white">
-      {children}
-    </span>
-
-    <button
-      type="button"
-      disabled={children >= 6}
-      onClick={() =>
-        setChildren(Math.min(6, children + 1))
-      }
-      className="
-        flex h-8 w-8 items-center justify-center
-        rounded-full border border-slate-600
-        text-white transition
-        hover:border-blue-500 hover:bg-blue-500/10
-        disabled:cursor-not-allowed disabled:opacity-40
-      "
-    >
-      +
-    </button>
-  </div>
-</div>
-
-{/* INFANTS */}
-<div className="mt-3 flex items-center justify-between rounded-xl border border-slate-700 bg-slate-800/70 p-3">
-  <div className="flex items-center gap-3">
-    <div className="rounded-lg bg-pink-500/10 p-2 text-lg">
-      👶
-    </div>
-
-    <div>
-      <p className="text-sm font-medium text-white">
-        Infants
-      </p>
-      <p className="text-xs text-slate-500">
-        Under 2, on lap
-      </p>
-    </div>
-  </div>
-
-  <div className="flex items-center gap-2">
-    <button
-      type="button"
-      disabled={infants <= 0}
-      onClick={() =>
-        setInfants(Math.max(0, infants - 1))
-      }
-      className="
-        flex h-8 w-8 items-center justify-center
-        rounded-full border border-slate-600
-        text-white transition
-        hover:border-blue-500 hover:bg-blue-500/10
-        disabled:cursor-not-allowed disabled:opacity-40
-      "
-    >
-      −
-    </button>
-
-    <span className="w-6 text-center text-sm font-semibold text-white">
-      {infants}
-    </span>
-
-    <button
-      type="button"
-      disabled={infants >= 6}
-      onClick={() =>
-        setInfants(Math.min(6, infants + 1))
-      }
-      className="
-        flex h-8 w-8 items-center justify-center
-        rounded-full border border-slate-600
-        text-white transition
-        hover:border-blue-500 hover:bg-blue-500/10
-        disabled:cursor-not-allowed disabled:opacity-40
-      "
-    >
-      +
-    </button>
-  </div>
-</div>
-
-                        <div className="mt-4">
-                          <label className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                            <Briefcase size={14} />
-                            Cabin Class
-                          </label>
-
-                          <select
-                            value={cabin}
-                            onChange={(e) =>
-                              setCabin(e.target.value)
-                            }
-                            className="
-                              h-11
-                              w-full
-                              rounded-xl
-                              border
-                              border-slate-700
-                              bg-slate-800
-                              px-3
-                              text-sm
-                              font-medium
-                              text-white
-                              outline-none
-                              focus:border-blue-500
-                              focus:ring-2
-                              focus:ring-blue-500/20
-                            "
-                          >
-                            {CABINS.map((item) => (
-                              <option
-                                key={item.value}
-                                value={item.value}
-                              >
-                                {item.label}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div className="mt-4 flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const snap = travellerSnapshot.current;
-                              setAdults(snap.adults);
-                              setChildren(snap.children);
-                              setInfants(snap.infants);
-                              setCabin(snap.cabin);
-                              setShowTravellerPanel(false);
-                            }}
-                            className="w-1/3 rounded-xl border border-slate-600 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-slate-800"
-                          >
-                            Cancel
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setShowTravellerPanel(false)}
-                            className="w-2/3 rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500"
-                          >
-                            Done
-                          </button>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
               </div>
 
               {/* FLOATING SEARCH BUTTON */}
