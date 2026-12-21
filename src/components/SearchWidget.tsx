@@ -533,10 +533,13 @@ scroll();
           >
             <div
               className="
+                relative
+                mb-8
                 rounded-2xl
                 border border-slate-700/70
                 bg-slate-900/80
                 p-2
+                pb-7
                 shadow-inner
               "
             >
@@ -1293,48 +1296,6 @@ scroll();
                     )}
                   </AnimatePresence>
                 </div>
-
-                {/* ===================================================
-                    SEARCH BUTTON
-                ==================================================== */}
-
-                <motion.button
-                  whileHover={{ scale: 1.015 }}
-                  whileTap={{ scale: 0.985 }}
-                  type="submit"
-                  disabled={loading}
-                  className="
-                    flex
-                    h-[78px]
-                    min-w-[150px]
-                    items-center
-                    justify-center
-                    gap-2
-                    rounded-xl
-                    bg-gradient-to-r
-                    from-blue-600
-                    via-indigo-600
-                    to-violet-600
-                    px-6
-                    text-sm
-                    font-bold
-                    text-white
-                    shadow-lg
-                    shadow-blue-900/30
-                    transition
-                    hover:shadow-blue-500/20
-                    disabled:cursor-not-allowed
-                    disabled:opacity-60
-                  "
-                >
-                  <Search size={19} />
-
-                  <span>
-                    {loading
-                      ? "Searching..."
-                      : "Search Flights"}
-                  </span>
-                </motion.button>
               </div>
 
               {/* =====================================================
@@ -1449,6 +1410,20 @@ scroll();
                   />
                   <span>Fast Booking</span>
                 </div>
+              </div>
+
+              {/* FLOATING SEARCH BUTTON */}
+              <div className="absolute -bottom-6 left-1/2 z-10 -translate-x-1/2">
+                <motion.button
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.97 }}
+                  type="submit"
+                  disabled={loading}
+                  className="flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 px-8 text-sm font-bold text-white shadow-xl shadow-blue-900/40 ring-4 ring-slate-950/80 transition hover:shadow-blue-500/30 disabled:cursor-not-allowed disabled:opacity-60 sm:px-10"
+                >
+                  <Search size={18} />
+                  <span>{loading ? "Searching..." : "Search"}</span>
+                </motion.button>
               </div>
             </div>
 
