@@ -50,6 +50,8 @@ type Props = {
   ) => void;
 
   onScrollToResultsAction?: () => void;
+  externalDepartureDate?: { date: string; seq: number } | null;
+  onDepartureDateChange?: (date: string) => void;
 };
 
 type Airport = {
@@ -84,6 +86,8 @@ export default function SearchWidget({
   onScrollToResults,
   onFlightResultsAction,
   onScrollToResultsAction,
+  externalDepartureDate,
+  onDepartureDateChange,
 }: Props) {
   const API_BASE =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
@@ -109,6 +113,14 @@ export default function SearchWidget({
   const toRequestRef = useRef(0);
 
   const [departure, setDeparture] = useState("");
+  useEffect(() => {
+    if (departure) onDepartureDateChange?.(departure);
+  }, [departure, onDepartureDateChange]);
+  useEffect(() => {
+    if (externalDepartureDate?.date && externalDepartureDate.date !== departure) {
+      setDeparture(externalDepartureDate.date);
+    }
+  }, [externalDepartureDate]);
   const [returnDate, setReturnDate] = useState("");
   const [calendar, setCalendar] = useState<null | "dep" | "ret">(null);
   const fmtDate = (v: string) =>
