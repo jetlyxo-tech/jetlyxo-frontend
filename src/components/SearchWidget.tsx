@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import PillMenu from "./PillMenu";
+import AirportSuggestions from "./AirportSuggestions";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   MapPin,
@@ -640,7 +641,9 @@ scroll();
         left-0
         right-0
         top-[82px]
-        z-50
+        z-[60]
+        min-w-[320px]
+        max-w-[calc(100vw-2rem)]
         max-h-72
         overflow-y-auto
         rounded-xl
@@ -650,46 +653,14 @@ scroll();
         shadow-2xl
       "
     >
-      {fromAirports.map((airport) => (
-        <button
-          key={`${airport.airport_code}-${airport.city}`}
-          type="button"
-          onClick={() => {
-            setFrom(airport.display_name);
-            setSelectedFromCode(
-              airport.airport_code
-            );
-            setShowFromAirports(false);
-          }}
-          className="
-            w-full
-            px-4
-            py-3
-            text-left
-            transition
-            hover:bg-slate-800
-          "
-        >
-          <div className="flex items-center gap-3">
-            <MapPin
-              size={16}
-              className="text-blue-400 shrink-0"
-            />
-
-            <div className="min-w-0">
-              <p className="font-semibold text-white">
-                {airport.display_name}
-              </p>
-
-              <p className="text-xs text-slate-400 truncate">
-                {airport.airport_name}
-                {" • "}
-                {airport.country}
-              </p>
-            </div>
-          </div>
-        </button>
-      ))}
+      <AirportSuggestions
+        airports={fromAirports}
+        onSelect={(airport) => {
+          setFrom(airport.display_name);
+          setSelectedFromCode(airport.airport_code);
+          setShowFromAirports(false);
+        }}
+      />
     </div>
   )}
 
@@ -824,7 +795,9 @@ scroll();
         left-0
         right-0
         top-[82px]
-        z-50
+        z-[60]
+        min-w-[320px]
+        max-w-[calc(100vw-2rem)]
         max-h-72
         overflow-y-auto
         rounded-xl
@@ -834,44 +807,14 @@ scroll();
         shadow-2xl
       "
     >
-      {toAirports.map((airport) => (
-        <button
-          key={`${airport.airport_code}-${airport.city}`}
-          type="button"
-          onClick={() => {
-            setTo(airport.display_name);
-            setSelectedToCode(airport.airport_code);
-            setShowToAirports(false);
-          }}
-          className="
-            w-full
-            px-4
-            py-3
-            text-left
-            transition
-            hover:bg-slate-800
-          "
-        >
-          <div className="flex items-center gap-3">
-            <MapPin
-              size={16}
-              className="shrink-0 text-indigo-400"
-            />
-
-            <div className="min-w-0">
-              <p className="font-semibold text-white">
-                {airport.display_name}
-              </p>
-
-              <p className="truncate text-xs text-slate-400">
-                {airport.airport_name}
-                {" • "}
-                {airport.country}
-              </p>
-            </div>
-          </div>
-        </button>
-      ))}
+      <AirportSuggestions
+        airports={toAirports}
+        onSelect={(airport) => {
+          setTo(airport.display_name);
+          setSelectedToCode(airport.airport_code);
+          setShowToAirports(false);
+        }}
+      />
     </div>
   )}
 
