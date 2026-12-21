@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import PillMenu from "./PillMenu";
 import AirportSuggestions from "./AirportSuggestions";
+import DateRangeCalendar from "./DateRangeCalendar";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   MapPin,
@@ -109,6 +110,15 @@ export default function SearchWidget({
 
   const [departure, setDeparture] = useState("");
   const [returnDate, setReturnDate] = useState("");
+  const [calendar, setCalendar] = useState<null | "dep" | "ret">(null);
+  const fmtDate = (v: string) =>
+    v
+      ? new Date(`${v}T00:00:00`).toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })
+      : "";
 
 const [adults, setAdults] = useState(1);
 const [children, setChildren] = useState(0);
@@ -851,26 +861,13 @@ scroll();
                         className="shrink-0 text-blue-400"
                       />
 
-                      <input
-                        type="date"
-                        value={departure}
-                        min={today}
-                        onChange={(e) =>
-                          setDeparture(e.target.value)
-                        }
-                        className="
-                          min-w-0
-                          w-full
-                          bg-transparent
-                          text-sm
-                          font-semibold
-                          text-white
-                          outline-none
-                          [color-scheme:dark]
-                          text-left
-                          [&::-webkit-date-and-time-value]:text-left
-                        "
-                      />
+                      <button
+                        type="button"
+                        onClick={() => setCalendar("dep")}
+                        className="min-w-0 w-full truncate text-left text-sm font-semibold text-white"
+                      >
+                        {fmtDate(departure) || "Select date"}
+                      </button>
                     </div>
                   </label>
                 </div>
@@ -909,29 +906,32 @@ scroll();
                           className="shrink-0 text-indigo-400"
                         />
 
-                        <input
-                          type="date"
-                          value={returnDate}
-                          min={departure || today}
-                          onChange={(e) =>
-                            setReturnDate(e.target.value)
-                          }
-                          className="
-                            min-w-0
-                            w-full
-                            bg-transparent
-                            text-sm
-                            font-semibold
-                            text-white
-                            outline-none
-                            [color-scheme:dark]
-                          text-left
-                          [&::-webkit-date-and-time-value]:text-left
-                          "
-                        />
+                        <button
+                        type="button"
+                        onClick={() => setCalendar("ret")}
+                        className="min-w-0 w-full truncate text-left text-sm font-semibold text-white"
+                      >
+                        {fmtDate(returnDate) || "Select date"}
+                      </button>
                       </div>
                     </label>
                   </div>
+                )}
+
+                {calendar && (
+                  <DateRangeCalendar
+                    className="relative w-full lg:absolute lg:left-auto lg:right-24 lg:top-[calc(100%+8px)] lg:w-[600px]"
+                    departure={departure}
+                    returnDate={returnDate}
+                    today={today}
+                    oneWay={activeTab === "one-way"}
+                    start={calendar}
+                    onChange={(d, r) => {
+                      setDeparture(d);
+                      setReturnDate(r);
+                    }}
+                    onClose={() => setCalendar(null)}
+                  />
                 )}
 
                 {/* ===================================================
