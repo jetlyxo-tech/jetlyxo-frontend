@@ -50,6 +50,8 @@ type Props = {
   ) => void;
 
   onScrollToResultsAction?: () => void;
+  externalDepartureDate?: { date: string; seq: number } | null;
+  onDepartureDateChange?: (date: string) => void;
 };
 
 type Airport = {
@@ -84,6 +86,8 @@ export default function SearchWidget({
   onScrollToResults,
   onFlightResultsAction,
   onScrollToResultsAction,
+  externalDepartureDate,
+  onDepartureDateChange,
 }: Props) {
   const API_BASE =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
@@ -109,6 +113,14 @@ export default function SearchWidget({
   const toRequestRef = useRef(0);
 
   const [departure, setDeparture] = useState("");
+  useEffect(() => {
+    if (departure) onDepartureDateChange?.(departure);
+  }, [departure, onDepartureDateChange]);
+  useEffect(() => {
+    if (externalDepartureDate?.date && externalDepartureDate.date !== departure) {
+      setDeparture(externalDepartureDate.date);
+    }
+  }, [externalDepartureDate]);
   const [returnDate, setReturnDate] = useState("");
   const [calendar, setCalendar] = useState<null | "dep" | "ret">(null);
   const fmtDate = (v: string) =>
@@ -1298,120 +1310,6 @@ scroll();
                 </div>
               </div>
 
-              {/* =====================================================
-                  SPECIAL FARES
-              ====================================================== */}
-
-              <div className="mt-3 flex flex-col gap-3 px-1 py-2 lg:flex-row lg:items-center">
-                <div className="shrink-0">
-                  <span className="text-sm font-semibold text-white">
-                    Special Fares
-                  </span>
-
-                  <span className="ml-1 text-xs text-slate-500">
-                    (Optional)
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {FARES.map((fare) => (
-                    <motion.button
-                      whileTap={{ scale: 0.96 }}
-                      key={fare}
-                      type="button"
-                      onClick={() =>
-                        setSelectedFare(fare)
-                      }
-                      className={`
-                        rounded-full
-                        border
-                        px-3.5
-                        py-1.5
-                        text-xs
-                        font-medium
-                        transition-all
-                        ${
-                          selectedFare === fare
-                            ? "border-blue-500 bg-blue-600 text-white shadow-md shadow-blue-900/30"
-                            : "border-slate-700 bg-slate-800/70 text-slate-400 hover:border-slate-500 hover:text-white"
-                        }
-                      `}
-                    >
-                      {fare}
-                    </motion.button>
-                  ))}
-                </div>
-              </div>
-
-              {/* =====================================================
-                  TRUST / SERVICE STRIP
-              ====================================================== */}
-
-              <div
-                className="
-                  mt-3
-                  flex
-                  flex-wrap
-                  items-center
-                  gap-x-4
-                  gap-y-2
-                  rounded-xl
-                  border
-                  border-blue-500/10
-                  bg-blue-500/[0.06]
-                  px-4
-                  py-3
-                  text-xs
-                  text-slate-400
-                "
-              >
-                <div className="flex items-center gap-2">
-                  <ShieldCheck
-                    size={15}
-                    className="text-emerald-400"
-                  />
-                  <span className="font-medium text-slate-300">
-                    Secure Payments
-                  </span>
-                </div>
-
-                <span className="hidden text-slate-600 sm:block">
-                  •
-                </span>
-
-                <div className="flex items-center gap-2">
-                  <RotateCcw
-                    size={15}
-                    className="text-blue-400"
-                  />
-                  <span>Instant Refunds</span>
-                </div>
-
-                <span className="hidden text-slate-600 sm:block">
-                  •
-                </span>
-
-                <div className="flex items-center gap-2">
-                  <Headphones
-                    size={15}
-                    className="text-violet-400"
-                  />
-                  <span>Priority Customer Support</span>
-                </div>
-
-                <span className="hidden text-slate-600 sm:block">
-                  •
-                </span>
-
-                <div className="flex items-center gap-2">
-                  <Zap
-                    size={15}
-                    className="text-yellow-400"
-                  />
-                  <span>Fast Booking</span>
-                </div>
-              </div>
-
               {/* FLOATING SEARCH BUTTON */}
               <div className="absolute -bottom-6 left-1/2 z-10 -translate-x-1/2">
                 <motion.button
@@ -1453,155 +1351,7 @@ scroll();
               </motion.div>
             )}
 
-            {/* =======================================================
-                FEATURES
-            ======================================================== */}
-
-            <div className="mt-5 grid grid-cols-1 gap-3 pb-1 md:grid-cols-3">
-              {/* Instant Booking */}
-              <motion.div
-                whileHover={{ y: -3 }}
-                className="
-                  group
-                  rounded-2xl
-                  border
-                  border-slate-700/70
-                  bg-slate-800/40
-                  p-4
-                  transition-all
-                  duration-300
-                  hover:border-blue-500/40
-                  hover:bg-slate-800/70
-                "
-              >
-                <div className="flex items-center gap-3">
-                  <div
-                    className="
-                      flex
-                      h-10
-                      w-10
-                      shrink-0
-                      items-center
-                      justify-center
-                      rounded-xl
-                      bg-yellow-400/10
-                    "
-                  >
-                    <Zap
-                      size={19}
-                      className="text-yellow-400"
-                    />
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm font-semibold text-white">
-                      Instant Booking
-                    </h3>
-
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      Book your trip in seconds.
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* AI Powered */}
-              <motion.div
-                whileHover={{ y: -3 }}
-                className="
-                  group
-                  rounded-2xl
-                  border
-                  border-slate-700/70
-                  bg-slate-800/40
-                  p-4
-                  transition-all
-                  duration-300
-                  hover:border-blue-500/40
-                  hover:bg-slate-800/70
-                "
-              >
-                <div className="flex items-center gap-3">
-                  <div
-                    className="
-                      flex
-                      h-10
-                      w-10
-                      shrink-0
-                      items-center
-                      justify-center
-                      rounded-xl
-                      bg-violet-500/10
-                    "
-                  >
-                    <Bot
-                      size={19}
-                      className="text-violet-400"
-                    />
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm font-semibold text-white">
-                      AI Powered
-                    </h3>
-
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      Smart travel recommendations.
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Secure Payments */}
-              <motion.div
-                whileHover={{ y: -3 }}
-                className="
-                  group
-                  rounded-2xl
-                  border
-                  border-slate-700/70
-                  bg-slate-800/40
-                  p-4
-                  transition-all
-                  duration-300
-                  hover:border-blue-500/40
-                  hover:bg-slate-800/70
-                "
-              >
-                <div className="flex items-center gap-3">
-                  <div
-                    className="
-                      flex
-                      h-10
-                      w-10
-                      shrink-0
-                      items-center
-                      justify-center
-                      rounded-xl
-                      bg-emerald-500/10
-                    "
-                  >
-                    <ShieldCheck
-                      size={19}
-                      className="text-emerald-400"
-                    />
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm 
-font-semibold text-white">
-                      Secure Payments
-                    </h3>
-
-
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      Safe & encrypted transactions.
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
-          </form>
+                      </form>
         </motion.div>
       </div>
     </section>
