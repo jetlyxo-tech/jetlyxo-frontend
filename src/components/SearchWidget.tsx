@@ -117,6 +117,13 @@ const [cabin, setCabin] = useState("economy");
   const [selectedFare, setSelectedFare] = useState("Regular");
 
   const [showTravellerPanel, setShowTravellerPanel] = useState(false);
+  const travellerSnapshot = useRef({ adults: 1, children: 0, infants: 0, cabin: "economy" });
+  useEffect(() => {
+    if (showTravellerPanel) {
+      travellerSnapshot.current = { adults, children, infants, cabin };
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showTravellerPanel]);
 
  const publish = (results: Flight[] | Bus[] | Train[]) => {
   if (service === "flights") {
@@ -1173,7 +1180,7 @@ scroll();
         Children
       </p>
       <p className="text-xs text-slate-500">
-        2–11 years
+        Aged 2–11
       </p>
     </div>
   </div>
@@ -1231,7 +1238,7 @@ scroll();
         Infants
       </p>
       <p className="text-xs text-slate-500">
-        Under 2 years
+        Under 2, on lap
       </p>
     </div>
   </div>
@@ -1316,26 +1323,29 @@ scroll();
                           </select>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setShowTravellerPanel(false)
-                          }
-                          className="
-                            mt-4
-                            w-full
-                            rounded-xl
-                            bg-blue-600
-                            py-2.5
-                            text-sm
-                            font-semibold
-                            text-white
-                            transition
-                            hover:bg-blue-500
-                          "
-                        >
-                          Done
-                        </button>
+                        <div className="mt-4 flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const snap = travellerSnapshot.current;
+                              setAdults(snap.adults);
+                              setChildren(snap.children);
+                              setInfants(snap.infants);
+                              setCabin(snap.cabin);
+                              setShowTravellerPanel(false);
+                            }}
+                            className="w-1/3 rounded-xl border border-slate-600 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-slate-800"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setShowTravellerPanel(false)}
+                            className="w-2/3 rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500"
+                          >
+                            Done
+                          </button>
+                        </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
